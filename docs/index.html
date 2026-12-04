@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12151a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Top 100">
+<title>Crée ton top 100</title>
+<style>
+:root{color-scheme:dark;--bg:#12151a;--sf:#1b2028;--tx:#ece8df;--mu:#8a93a0;--ac:#5ec2b7;--ln:#2a313c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding-bottom:84px}
+h1,h2{font-family:Georgia,serif;font-weight:600;margin:0}
+main{max-width:900px;margin:0 auto;padding:16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;background:none;border:0;color:var(--mu);font:inherit;font-size:12px;cursor:pointer;touch-action:manipulation}
+nav button i{font-style:normal;font-size:19px;line-height:1}
+nav button.on{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px;text-align:center;cursor:pointer;color:inherit;font:inherit}
+.card:hover,.card:focus-visible{border-color:var(--ac);outline:none}
+.card img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:#242b36;display:flex;align-items:center;justify-content:center;color:var(--mu);font-size:13px;padding:8px}
+.card b{display:block;margin-top:8px;font-family:Georgia,serif}
+.card span,.mu{color:var(--mu);font-size:14px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.row img,.row .ph{width:44px;aspect-ratio:2/3;flex:none;font-size:0;padding:0}
+.row .t{flex:1;min-width:0}
+.row .r{width:30px;text-align:center;flex:none;font-family:Georgia,serif;color:var(--ac)}
+.row.cut{border-bottom:2px solid var(--ac)}
+button.s,input,select{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font:inherit}
+button.s{cursor:pointer}button.s:hover{border-color:var(--ac)}
+input{width:100%}
+.bar{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.msg{color:var(--ac);min-height:20px}
+.duel>div{display:flex;flex-direction:column;gap:6px}
+.duel .card{flex:1}
+.rep summary{cursor:pointer;padding:6px 0}.rep[open]{margin-bottom:6px}
+.row{flex-wrap:wrap}.row .t{flex:1 1 140px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.badge{display:inline-block;background:#242b36;color:var(--ac);border-radius:6px;padding:1px 7px;font-size:13px}
+button:disabled{opacity:.4;cursor:default}
+.sel{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--sf);border-top:1px solid var(--ln);padding:8px 12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row input[type=checkbox]{width:20px;height:20px;flex:none}
+.card{transition:transform .12s,box-shadow .12s}
+.card.hl{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac);transform:scale(1.03)}
+.pick{margin:16px 0;min-height:60px}
+.wheelbox{position:relative;width:fit-content;margin:18px auto 8px}.wheelbox canvas{display:block;border-radius:50%;box-shadow:0 0 0 3px #12151a,0 6px 24px rgba(0,0,0,.5)}
+.ptr{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #ffd54a;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.pb{height:10px;background:#242b36;border-radius:6px;overflow:hidden;margin:8px 0}.pb i{display:block;height:100%;background:var(--ac)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.mb{background:var(--sf);border:1px solid var(--ac);border-radius:12px;padding:18px;max-width:420px}
+.steps{padding:0;list-style:none;counter-reset:s;margin:0}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700}
+.steps b{display:block;font-family:Georgia,serif}.steps span,.gl span{color:var(--mu);font-size:14px}
+.gh{margin:22px 0 6px}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:12px 0}
+button.s.pri{background:var(--ac);color:#0c1013;border-color:var(--ac);font-weight:600}
+button.s{touch-action:manipulation}
+.duel .card img,.duel .card .ph{width:min(100%,240px);margin:0 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--ln);color:var(--mu)}.pill.ok{color:var(--ac);border-color:var(--ac)}.pill.cur{background:var(--ac);color:#0c1013;border-color:var(--ac);font-weight:600}
+.q{font:600 20px Georgia,serif;text-align:center;margin:10px 0 4px}
+.card.chal{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.tag{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}.card.chal .tag{color:var(--ac);font-weight:700}
+.kb{display:none}@media(hover:hover){.kb{display:block}}
+details{border-bottom:1px solid var(--ln);padding:10px 0}
+summary{cursor:pointer;font:600 17px Georgia,serif}
+details .mu{margin:8px 0}
+.winb{text-align:center;width:min(280px,100%);animation:pop .3s ease-out}
+.winb img,.winb .ph{width:180px;margin:8px auto;display:flex;aspect-ratio:2/3;object-fit:cover;border-radius:8px}
+.winb b{display:block;font-family:Georgia,serif}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.winb{animation:none}}
+.toast{position:fixed;left:12px;right:12px;top:12px;z-index:30;background:var(--sf);border:1px solid var(--ac);border-radius:10px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.badge.pts{color:var(--tx)}
+.seg button.on{border-color:var(--ac);color:var(--ac)}
+.spin{font:600 22px Georgia,serif;text-align:center;padding:40px 0;color:var(--ac)}
+@media(max-width:480px){main{padding:12px}}
+.goal{display:flex;align-items:center;gap:10px;margin:8px 0}.goal .pb{flex:1;margin:0}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px;text-align:center}.stat b{display:block;font-size:22px;color:var(--ac);font-family:Georgia,serif}.stat span{font-size:12px}
+.brow{display:flex;align-items:center;gap:8px;margin:6px 0}.bl{width:104px;font-size:13px;color:var(--mu);flex:none}.bb{flex:1;height:10px;background:#242b36;border-radius:6px;overflow:hidden}.bb i{display:block;height:100%;background:var(--ac)}.bv{width:52px;text-align:right;font-size:13px;flex:none}
+.stk{text-align:center;position:relative;overflow:hidden;width:min(440px,100%)}.stk>*{position:relative;z-index:1}
+.stk .big{font-size:76px;font-weight:900;letter-spacing:.04em;line-height:1.05;color:var(--ac);animation:slam .6s both}
+.stk.fin{background:radial-gradient(circle at 50% 25%,rgba(255,213,74,.25),transparent 60%),#0b0d11;border:2px solid #ffd54a}
+.stk.fin .big{font-size:64px;color:#ffd54a;text-shadow:0 0 24px rgba(255,213,74,.8)}
+.stk.fin:before{content:'';position:absolute;z-index:0;left:50%;top:-10%;width:150%;height:110%;transform:translateX(-50%);background:conic-gradient(from 165deg at 50% 0,transparent 0 8%,rgba(255,255,220,.2) 8% 28%,transparent 28%);animation:sway 3s ease-in-out infinite alternate}
+.stk .vs{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0}.stk .vs .pimg{flex:1;font-size:13px;animation:pop .8s both}.stk .vs img,.stk .vs .ph{width:100%!important;height:auto!important;border-radius:8px}.stk .x{font-size:26px;animation:pulse 1s ease-in-out infinite}
+@keyframes slam{0%{transform:scale(3);opacity:0}70%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}@keyframes sway{from{transform:translateX(-50%) rotate(-7deg)}to{transform:translateX(-50%) rotate(7deg)}}@keyframes pulse{50%{transform:scale(1.3)}}
+.stk.calm *,.stk.calm:before{animation:none!important}
+.stake{margin:6px 0;font-weight:700;color:var(--ac)}.stake.fin{color:#ffd54a}
+.pod{text-align:center;position:relative;overflow:hidden;width:min(440px,100%)}.pod>*{position:relative;z-index:1}
+.pod .medal{font-size:56px;line-height:1.1;animation:pop .6s both}.pod .pimg{display:inline-block;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+.pod .pimg img,.pod .pimg .ph{width:min(52vw,200px)!important;height:auto!important;border-radius:10px}
+.pod.g3 h2{color:#d98a4e}.pod.g2 h2{color:#c9d1dc}.pod.g1 h2{color:#ffd54a;font-size:26px}
+.pod.g3 .pimg{box-shadow:0 0 22px 4px rgba(205,127,50,.5);border-radius:10px}.pod.g2 .pimg{box-shadow:0 0 28px 6px rgba(200,210,225,.6);border-radius:10px;animation-duration:.9s}
+.pod.g1{background:radial-gradient(circle at 50% 35%,rgba(255,213,74,.28),transparent 65%),var(--bg)}
+.pod.g1 .pimg{animation:pop 1s cubic-bezier(.2,1.5,.4,1) both,glow 1.6s ease-in-out 1s infinite;border-radius:10px}
+.pod.g1 .pimg img,.pod.g1 .pimg .ph{width:min(62vw,250px)!important}
+.pod .crown{display:block;font-size:72px;line-height:1;animation:drop 1s .3s both}
+.pod .rays{position:absolute;z-index:0;left:-60%;top:-60%;width:220%;height:220%;background:repeating-conic-gradient(rgba(255,213,74,.2) 0 9deg,transparent 9deg 18deg);animation:spin 16s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.1) rotate(2deg);opacity:1}100%{transform:scale(1)}}
+@keyframes drop{0%{transform:translateY(-140px) rotate(-25deg);opacity:0}70%{transform:translateY(8px) rotate(8deg);opacity:1}100%{transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 18px 4px rgba(255,200,40,.5)}50%{box-shadow:0 0 46px 16px rgba(255,200,40,.95)}}
+.pod.calm *{animation:none!important}
+.ach{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}.ach .ic{font-size:26px;width:38px;text-align:center;flex:none}.ach.lock{opacity:.55}
+.achtoast{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:40;background:var(--sf);border:1px solid var(--ac);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;animation:pop .3s ease-out}.achtoast .ic{font-size:28px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}.confetti span{position:absolute;top:-30px;animation:fall 2.4s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+.panel.warn{border-color:#e0a458}
+</style></head><body>
+<main id="app"><p class="mu">Chargement…</p></main>
+<nav><button data-v="duel"><i>⚔️</i>Duels</button><button data-v="rank"><i>🏆</i>Classement</button><button data-v="rev"><i>🔁</i>À revoir</button><button data-v="t2" style="display:none"><i>🎯</i>Tournoi</button><button data-v="set"><i>⚙️</i>Réglages</button><button data-v="guide"><i>ℹ️</i>Infos</button></nav>
+<script src="config.js"></script>
+<script src="jszip.min.js"></script>
+<script>
+let S={films:[],log:[],key:''},V='duel',pair=null,shown=50,q='',msg='',timer=null,M={stab:[],pool:[],ans:[],stage:'',band:[],afp:[]},later=false;
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let PR=Object.create(null);
+const KP='ct100.';
+const LS={get(k,d){try{const v=localStorage.getItem(KP+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(KP+k,JSON.stringify(v));return true}catch(e){return false}}};
+const run=(fn,...a)=>{if(fn==='addLog'||fn==='removeLastLog')LS.set('log',(S.log||[]).slice(0,200));else if(fn==='setKey')LS.set('key',a[0]||'')};
+const TMDB_LOGO='';
+let smallLater=false,RANKASK=false,INFOT='exp',TIP=null,GOAL=false,ACHQ=[],ACHBUSY=false,BKREM=false,INTRO=false,TSTRICT=false,MOS=null,IMP=null,PODIUM=null,COINFIN=false,STAKEM=null,STAKES=new Set(),INSW=false,T2SW=false,FLIP={k:'',u:0},UPD=null,UPDDL=null,MINASK=false,MINV=null,LBMSG='',UPDMSG='',UPDCHK=0,MAILASK=false,MAILMSG='',MAILV='';
+const act=()=>S.films.filter(f=>!f.x&&!f.nw&&f.n>=(M.min||3)),pending=()=>S.films.filter(f=>f.nw&&!f.x);
+function rankState(){if(M.stage==='done')return'open';if(!M.stage&&!paliers().ready)return'locked';return'guard'}
+const lockedHtml=t=>'<h1>'+t+'</h1><div class="panel"><b>🔒 Bloqué avant la fin des duels</b><p class="mu" style="margin:4px 0">Le classement s\'ouvre à la fin de la partie 1, pour garder le suspense.</p></div>';
+const rankModal=()=>'<div class="modal"><div class="mb"><h2>Le classement n\'est pas terminé</h2><p>Il peut encore changer jusqu\'à la fin du tournoi. Tu ne préfères pas garder le suspense et attendre ?</p><div class="bar"><button class="s pri" data-rankback>Revenir en arrière</button><button class="s" data-rankgo>Afficher quand même</button></div></div></div>';
+const SEL=new Set();let CMP=null;
+function sorted(){const b=act().filter(f=>!f.k).sort((x,y)=>y.s-x.s);act().filter(f=>f.k).sort((x,y)=>x.k-y.k).forEach(f=>b.splice(Math.min(f.k-1,b.length),0,f));return b}
+const byId=id=>S.films.find(f=>f.id===id);
+function persist(){LS.set('m',M);LS.set('films',S.films);LS.set('pr',PR)}
+function save(){clearTimeout(timer);timer=setTimeout(persist,500)}
+// Affiches (TMDB)
+const pq=[];let pb=0;
+function wantPoster(f){if(f.p||!S.key||pq.includes(f))return;pq.push(f);pump()}
+function wantMeta(f){if(f.g||!S.key||pq.includes(f))return;pq.push(f);pump()}
+async function pump(){while(pb<4&&pq.length){const f=pq.shift();pb++;
+ try{const r=await fetch('https://api.themoviedb.org/3/search/movie?api_key='+encodeURIComponent(S.key)+'&query='+encodeURIComponent(f.t)+'&year='+f.y);
+  const j=await r.json(),r0=j.results&&j.results[0],p=r0&&r0.poster_path;if(r0&&!f.tid)f.tid=r0.id;if(!f.p)f.p=p?'https://image.tmdb.org/t/p/w342'+p:'-';if(!f.g)f.g=r0?(r0.original_language||'')+'|'+(r0.genre_ids||[]).join(','):'-';
+  document.querySelectorAll('[data-p="'+CSS.escape(f.id)+'"]').forEach(e=>e.outerHTML=img(f));save()}catch(e){}
+ if(V==='guide'&&INFOT==='stats'&&(!pq.length||pq.length%15===0))render();if(V==='rev')drawWheel();pb--}}
+function img(f){return f.p&&f.p!=='-'?`<img src="${f.p}" alt="" loading="lazy" data-p="${esc(f.id)}">`:`<div class="ph" data-p="${esc(f.id)}">${esc(f.t)}</div>`}
+// Duels
+function nextPair(){if(CMP){const c=CMP.map(byId).filter(f=>f&&!f.x);if(c.length>1){const a=c[Math.random()*c.length|0],o=c.filter(f=>f!==a);return[a,o[Math.random()*o.length|0]]}CMP=null}
+ const u=act().filter(f=>!f.k),m=Math.min(...u.map(f=>f.d)),pool=u.filter(f=>f.d<=m+1),a=pool[Math.random()*pool.length|0];
+ const r=sorted().filter(f=>!f.k),i=r.indexOf(a),nd=f=>f!==a&&!(hk(a.id,f.id) in PR);let near=r.slice(Math.max(0,i-5),i+6).filter(nd);if(!near.length)near=r.slice(Math.max(0,i-25),i+26).filter(nd);if(!near.length)near=r.filter(f=>f!==a);return[a,near[Math.random()*near.length|0]]}
+const PH_N=['Tu préfères lequel ?','Lequel l\'emporte ?','Lequel mérite la meilleure place ?','Si tu ne pouvais en garder qu\'un ?','Lequel choisis-tu ?','Lequel passe devant ?','Lequel préfères-tu des deux ?','Lequel garderais-tu en premier ?','Lequel places-tu au-dessus ?','Entre les deux, lequel gagne ?','Lequel a ta préférence ?','Lequel se classe devant l\'autre ?','À ton avis, lequel est au-dessus ?','Lequel mérite d\'être plus haut ?'],
+ PH_G=['Mieux que ?','{G} bat-il {D} ?','{G} passe-t-il devant {D} ?','{G} mérite-t-il de passer devant {D} ?','{G} est-il meilleur que {D} ?','{G} gagne-t-il face à {D} ?','{G} se place-t-il au-dessus de {D} ?','{G} l\'emporte-t-il sur {D} ?','{G} a-t-il ta préférence sur {D} ?','{G} te plaît-il plus que {D} ?','{G} mérite-t-il une meilleure place que {D} ?','{G} est-il devant {D} ?'];
+function phrase(kind){const key=kind+pair.map(f=>f.id).join('|');if(PHR&&PHR.key===key)return PHR.html;
+ const L=kind==='g'?PH_G:PH_N,last=PHR&&PHR.kind===kind?PHR.i:-1;let i;do{i=Math.random()*L.length|0}while(L.length>1&&i===last);
+ const html=esc(L[i]).replace('{G}',()=>'<b>'+esc(pair[0].t)+'</b>').replace('{D}',()=>'<b>'+esc(pair[1].t)+'</b>');PHR={key,i,kind,html};return html}
+function mosInit(un){const sure=un.slice(0,80).map(f=>f.id),cand=un.slice(80,130).map(f=>f.id);return{sure,cand,need:100-sure.length,sel:new Set()}}
+function mosModal(){const c=MOS.cand.map(byId).filter(Boolean);return'<div class="modal"><div class="mb" style="max-width:560px;max-height:92vh;display:flex;flex-direction:column"><h2>🎞️ Les films « entre deux eaux »</h2><p>Les '+MOS.sure.length+' premiers films sont acquis. Il reste <b>'+MOS.need+' places</b> à pourvoir parmi ces '+c.length+' films qui se tiennent de très près. Touche ceux que tu veux garder dans ton top 100.</p><p class="mu"><b>'+MOS.sel.size+' / '+MOS.need+'</b> sélectionnés</p><div class="mosg" style="overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0">'+c.map(f=>'<button class="card" data-mos="'+esc(f.id)+'" style="padding:4px;'+(MOS.sel.has(f.id)?'outline:3px solid var(--ac);':'opacity:.8;')+'">'+img(f)+'<div style="font-size:11px;margin-top:3px">'+esc(f.t)+(f.y?' ('+esc(f.y)+')':'')+(MOS.sel.has(f.id)?' ✓':'')+'</div></button>').join('')+'</div><div class="bar"><button class="s pri" data-mosok '+(MOS.sel.size===MOS.need?'':'disabled')+'>Valider et lancer le tournoi</button><button class="s" data-mosno>Annuler</button></div></div></div>'}
+function affBand(){const r=sorted().filter(f=>!f.k),lo=Math.min(70,Math.max(0,r.length-70)),hi=Math.min(r.length,140);return r.slice(lo,hi).map(f=>f.id)}
+function nextPairAff(){const B=M.band.map(byId),cnt=new Array(B.length).fill(0),seen=new Set();
+ for(let i=0;i<M.afp.length;i+=2){cnt[M.afp[i]]++;cnt[M.afp[i+1]]++;seen.add(M.afp[i]+'-'+M.afp[i+1])}
+ const ok=B.map((f,i)=>f&&!f.x&&!f.k?i:-1).filter(i=>i>=0);if(ok.length<2)return null;
+ const mn=Math.min(...ok.map(i=>cnt[i])),pool=ok.filter(i=>cnt[i]<=mn+1),a=pool[Math.random()*pool.length|0],
+  order=ok.slice().sort((x,y)=>B[y].s-B[x].s),k=order.indexOf(a),free=j=>j!==a&&!seen.has(Math.min(a,j)+'-'+Math.max(a,j))&&!(hk(B[a].id,B[j].id) in PR),
+  near=order.slice(Math.max(0,k-8),k+9).filter(free),c2=near.length?near:order.filter(free);if(!c2.length)return null;
+ return[B[a],B[c2[Math.random()*c2.length|0]]]}
+const UNDO=[];let spin=false,COIN=0,DONE=false,SUMURL='',SUMMODE='posters',TT=null,TOASTFN=null,REVEAL=null,PHR=null,PALMODAL=0,AFFMODAL=false;
+function choose(w,l,k=40,tag=''){const U={w,l,ws:w.s,ls:l.s,wd:w.d,ld:l.d,c:!!CMP,st:M.stage||''};UNDO.push(U);if(UNDO.length>50)UNDO.shift();
+ const e=1/(1+Math.pow(10,(l.s-w.s)/400));if(!w.k)w.s+=k*(1-e);if(!l.k)l.s-=k*(1-e);w.d++;l.d++;
+ if(M.stage==='aff'){const bi=M.band.indexOf(w.id),bj=M.band.indexOf(l.id);if(bi>=0&&bj>=0){M.afp.push(Math.min(bi,bj),Math.max(bi,bj));(M.afw=M.afw||[]).push(bi);U.ap=1}if(M.afp.length/2>=M.band.length*2){M.stage='affd';AFFMODAL=true}}
+ else if(!M.stage&&!CMP){M.n1=(M.n1||0)+1;const pc=paliers().cur;if(pc>(M.pal||0)&&pc<3){M.pal=pc;PALMODAL=pc}}
+ U.day=todayS();PR[hk(w.id,l.id)]=w.id<l.id?1:0;noteVote(w.id,l.id);countDuel();trackG(w,l);
+ const row=[new Date().toLocaleString('fr-FR'),w.t+' ('+w.y+')'+tag,l.t+' ('+l.y+')'];S.log.unshift(row);run('addLog',row);save();pair=null;render()}
+function undo(){const u=UNDO.pop();if(!u)return;u.w.s=u.ws;u.l.s=u.ls;u.w.d=u.wd;u.l.d=u.ld;if(u.ap){M.afp.length-=2;if(M.afw)M.afw.pop();if(M.stage==='affd')M.stage='aff'}else if(!u.c&&!u.st&&M.n1>0)M.n1--;delete PR[hk(u.w.id,u.l.id)];noteUndo(u.w.id,u.l.id);if(u.day&&M.dd[u.day])M.dd[u.day]--;M.st.duels=Math.max(0,M.st.duels-1);M.st.undo++;S.log.shift();run('removeLastLog');save();pair=[u.w,u.l];render()}
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+async function coin(){if(spin)return;spin=true;const cs=document.querySelectorAll('.duel .card'),wi=Math.random()<.5?0:1,end=wi?13:14;
+ if(!calm())for(let j=0;j<=end;j++){cs.forEach((c,i)=>c.classList.toggle('hl',i===j%2));SFX.tick();await wait(60+j*j*1.5)}
+ cs.forEach((c,i)=>c.classList.toggle('hl',i===wi));$('#cm').textContent='Le sort a choisi : '+pair[wi].t;SFX.coin();await wait(calm()?200:700);spin=false;COIN=wi;showWin(wi)}
+function showWin(wi){const f=pair[wi],d=document.createElement('div');d.className='modal';d.id='win';
+ d.innerHTML='<div class="mb winb"><p class="mu">Le sort a choisi</p>'+img(f)+'<b>'+esc(f.t)+'</b><span class="mu">'+esc(f.y)+'</span><div class="bar" style="justify-content:center"><button class="s pri" data-coinok>OK</button></div></div>';document.body.appendChild(d)}
+function paliers(){const u=act().filter(f=>!f.k),n=u.length||1,m=minDuels(n),T=[Math.ceil(m*.4),Math.round(m*.8),m];
+ const pr=T.map((t,p)=>{const lo=p?T[p-1]:0,ok=u.filter(f=>f.d>=t).length/n,gr=u.reduce((a,f)=>a+Math.max(0,Math.min(1,(f.d-lo)/(t-lo))),0)/n;return{done:ok>=.95,bar:ok>=.95?1:Math.min(1,gr/.95)}});
+ let cur=pr.findIndex(x=>!x.done);if((M.n1||0)>=capP1(n)||cur<0)cur=3;return{pr,cur,n,m,T,ready:(u.length>=100||(!!M.small&&u.length>=10))&&cur===3}}
+function prog(){const p=paliers();return{n:p.n,m:p.m,ready:p.ready}}
+const PAL=[['Rassemblement du premier groupe','Chaque film joue ses premiers duels : on repère les premiers films forts.'],['Rassemblement du 2e groupe','Chaque film rejoue contre des adversaires de son niveau : le classement se précise.'],['Rassemblement du dernier groupe','Dernière ligne droite : les derniers duels de chaque film.']];
+function parcours(){const st=M.stage,sm=smallOn(),cur=st==='aff'?3:st==='affd'||st==='t2'?(sm?3:4):st==='done'?(sm?4:5):paliers().cur,L=sm?['Palier 1','Palier 2','Palier 3','Tournoi']:['Palier 1','Palier 2','Palier 3','Affinage','Tournoi'];
+ return'<div class="pills">'+L.map((l,i)=>'<span class="pill'+(i<cur?' ok':i===cur?' cur':'')+'">'+(i<cur?'✓ ':'')+l+'</span>').join('')+'</div>'}
+function partie1Html(){const p=paliers(),c=Math.min(p.cur,2);return'<div class="panel">'+parcours()+'<b>'+PAL[c][0]+'</b><p class="mu" style="margin:4px 0">'+PAL[c][1]+'</p>'+(!M.stage?estLine():'')+'<div class="pb"><i style="width:'+Math.round(p.pr[c].bar*100)+'%"></i></div>'+(p.ready&&!M.stage?'<div class="bar">'+(smallOn()?'<button class="s pri" data-t2go>Lancer le tournoi</button>':'<button class="s pri" data-affgo>Lancer l\'affinage</button>')+'</div>':'')+'</div>'}
+function affHtml(){return'<div class="panel">'+parcours()+'<b>Affinage des films trop proches</b><p class="mu" style="margin:4px 0">Les films proches du 100ᵉ rang rejouent des duels pour mieux les départager.</p><div class="pb"><i style="width:'+Math.min(100,Math.round(M.afp.length/2/(M.band.length*2||1)*100))+'%"></i></div></div>'}
+const minDuels=n=>Math.min(8,Math.max(4,Math.round(Math.log2(Math.max(2,n)))-4)),
+ capP1=n=>Math.round(3.1*n),
+ bounds=K=>[K,Math.round(K*.75),Math.round(K*.5),Math.round(K*.25),0],
+ t2est=P=>P<2?0:Math.round(5.4*Math.min(P,100)),
+ t2hi=P=>Math.round(t2est(P)*1.3);
+const hm=d=>{const m=Math.round(d*5/60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+function nAt(th){return S.films.filter(f=>!f.x&&f.n>=th).length}
+const smallOn=()=>!!M.small&&act().length<100,
+ smallWarn=()=>!M.stage&&S.films.length>0&&act().length<100&&!M.small,
+ fmtS=x=>String(x).replace('.',',');
+function lowerTh(){const n=act().length;for(let th=(M.min||3)-.5;th>=.5;th-=.5)if(nAt(th)>n)return th;return null}
+function smallBtns(){const n=act().length,lo=lowerTh();return(n>=10?'<button class="s pri" data-small="top">Faire un top de '+n+' films</button>':'<p class="mu">Il faut au moins 10 films pour lancer un classement.</p>')+(lo!==null?'<button class="s" data-small="low">Ajouter les films à '+fmtS(lo)+'★ ('+nAt(lo)+' films au total)</button>':'')}
+function smallText(){const n=act().length;return'Tu as '+n+' film'+(n>1?'s':'')+' à '+fmtS(M.min||3)+'★ et plus, alors qu\'un top 100 demande 100 films.'}
+function smallModal(){return'<div class="modal"><div class="mb"><h2>Moins de 100 films</h2><p>'+smallText()+' Que veux-tu faire ?</p><div class="bar" style="flex-direction:column;align-items:stretch">'+smallBtns()+'<button class="s" data-small="later">Plus tard</button></div></div></div>'}
+function smallPanel(){return'<div class="panel"><b>Moins de 100 films</b><p class="mu" style="margin:4px 0">'+smallText()+' Choisis une option pour pouvoir lancer le classement.</p><div class="bar" style="flex-direction:column;align-items:stretch">'+smallBtns()+'</div></div>'}
+function estHtml(){const cur=M.min||3;return'<p class="mu">Durée estimée, à 5 secondes par duel :</p>'+[...new Set([3,3.5,4,4.5,cur])].sort((a,b)=>a-b).map(th=>{const n=nAt(th),m=minDuels(n),p1=Math.min(capP1(n),Math.round(1.1*n*m/2)),aff=affLen(n),t2=t2est(n),tot=p1+aff+t2,tmax=capP1(n)+aff+t2hi(n);
+ return`<div class="row${th===cur?' cut':''}"><div class="t"><b>${fmtS(th)}★ et plus</b> · ${n} films${n<100?' (top de '+n+' films, sans affinage)':''}<br><span class="mu">Partie 1 : environ ${p1} duels (${m} par film) · ${aff?'Affinage : environ '+aff+' · ':''}Tournoi : environ ${t2} · Total environ ${tot} duels, soit ${hm(tot)} (jusqu'à environ ${tmax}, soit ${hm(tmax)})</span></div></div>`}).join('')}
+function t2run(){const P=M.pool,n=P.length,K=Math.min(100,n),bd=bounds(K),B=i=>1n<<BigInt(i),below=new Array(n).fill(0n);
+ const addE=(a,b)=>{if(a===b||(below[a]>>BigInt(b))&1n||(below[b]>>BigInt(a))&1n)return;const ad=below[b]|B(b);for(let x=0;x<n;x++)if(x===a||(below[x]>>BigInt(a))&1n)below[x]|=ad};
+ for(let i=0;i<M.ans.length;i+=3){const x=M.ans[i],y=M.ans[i+1];M.ans[i+2]===x?addE(x,y):addE(y,x)}
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const q=hk(P[i],P[j]);if(q in PR){(PR[q]===1)===(P[i]<P[j])?addE(i,j):addE(j,i)}}
+ const done=new Array(n).fill(false),ext=[];let Rm=(1n<<BigInt(n))-1n,C;
+ while(true){if(ext.length===n)break;C=[];for(let i=0;i<n;i++)if(!done[i]&&(below[i]&Rm)===0n)C.push(i);
+  if(C.length===1){ext.push(C[0]);done[C[0]]=true;Rm&=~B(C[0]);continue}break}
+ const cum=[0,bd[0]-bd[1],bd[0]-bd[2],bd[0]-bd[3],bd[0]-bd[4]],blocks=[];
+ for(let c=0;c<4;c++)if(ext.length>=cum[c+1])blocks.push(ext.slice(cum[c],cum[c+1]).reverse());
+ if(ext.length===n)return{order:ext.slice().reverse(),blocks,phase:4,K};
+ const hv=i=>parseInt(hk(P[i],P[i]),36),pc=b=>{let c=0;while(b){b&=b-1n;c++}return c},L=new Set(M.ans.length>=3?[M.ans[M.ans.length-3],M.ans[M.ans.length-2]]:[]);
+ const ab={};C.forEach(x=>{let c=0;for(let y=0;y<n;y++)if(!done[y]&&((below[y]>>BigInt(x))&1n))c++;ab[x]=c});
+ C.sort((a,b)=>(ab[a]-ab[b])||(hv(a)-hv(b)));
+ const Cf=C.filter(i=>!L.has(i));let need;
+ if(Cf.length>=2)need=[Cf[0],Cf[1]];
+ else if(n-ext.length<=5)need=[C[0],C[1]];
+ else{const E=[];for(let i=0;i<n;i++)if(!done[i]&&!C.includes(i)&&!L.has(i))E.push(i);
+  const sz={};E.forEach(i=>sz[i]=pc(below[i]&Rm));E.sort((a,b)=>(sz[a]-sz[b])||(hv(a)-hv(b)));
+  const F=E.slice(0,14);
+  for(let a=0;a<F.length&&!need;a++)for(let b=a+1;b<F.length;b++){const x=F[a],y=F[b];if(!((below[x]>>BigInt(y))&1n)&&!((below[y]>>BigInt(x))&1n)){need=[x,y];break}}
+  if(!need)need=[C[0],C[1]]}
+ return{need,phase:Math.min(4,blocks.length+1),blocks,K,left:n-ext.length}}
+function t2ans(wi){const b=t2run();if(!b.need)return;const[x,y]=b.need;M.ans.push(x,y,wi===0?x:y);{const wI=wi===0?M.pool[x]:M.pool[y],lI=wi===0?M.pool[y]:M.pool[x];PR[hk(wI,lI)]=wI<lI?1:0}noteVote(M.pool[x],M.pool[y]);countDuel();trackG(byId(M.pool[wi===0?x:y]),byId(M.pool[wi===0?y:x]));const a=t2run();
+ if(a.order&&COINFIN)M.st.coinfin=1;COINFIN=false;
+ if(a.order)t2finish(a.order);checkAch();if(a.blocks.length>b.blocks.length){REVEAL={b:a.blocks.length-1,blocks:a.blocks};if(!a.order)SFX.reveal()}save();render()}
+function t2finish(o){const fs=o.map(i=>byId(M.pool[i])).filter(Boolean),ids=new Set(fs.map(f=>f.id)),mx=Math.max(0,...S.films.filter(f=>!ids.has(f.id)&&!f.x).map(f=>f.s));
+ fs.forEach((f,r)=>{f.s=mx+50+(fs.length-1-r)*8});M.stage='done';snap('tournoi');SFX.fanfare()}
+function snap(k){(M.hist=M.hist||[]).push({d:todayS(),k,o:sorted().slice(0,100).map(f=>f.id),du:M.st.duels||0})}
+function revealHtml(){const R=REVEAL,K=Math.min(100,M.pool.length),bd=bounds(K),b=R.b,first=bd[b+1]+1,list=R.blocks[b].slice().reverse();
+ return'<div class="modal"><div class="mb" style="width:min(440px,100%);max-height:82vh;overflow:auto"><h2>Places '+bd[b]+' à '+first+'</h2><p class="mu">'+(b===3?'La finale est jouée !':'Ces films sont classés : de la '+bd[b]+'ᵉ place à la '+first+'ᵉ.')+'</p>'+
+ list.map((i,k)=>{const f=byId(M.pool[i]);if(!f)return'';wantPoster(f);return'<div class="row"><span class="r">'+(bd[b]-k)+'</span>'+img(f)+'<div class="t"><b>'+esc(f.t)+'</b> <span class="mu">'+esc(f.y)+'</span></div></div>'}).join('')+
+ '<div class="bar"><button class="s pri" data-revok>'+(b===3?'Voir mon top 100':'Étape suivante')+'</button></div></div></div>'}
+function drawTitles(x,top){x.textAlign='left';
+ top.forEach((f,i)=>{const px=24+(i<50?0:528),py=235+(i%50)*33,suf=' ('+f.y+')';
+  x.font='700 24px system-ui,sans-serif';x.fillStyle='#5ec2b7';x.fillText(i+1,px,py);
+  x.font='26px system-ui,sans-serif';x.fillStyle='#ece8df';let t=f.t;
+  if(x.measureText(t+suf).width>440){while(t.length>1&&x.measureText(t+'…'+suf).width>440)t=t.slice(0,-1);t=t.trim()+'…'}
+  x.fillText(t+suf,px+64,py)});x.textAlign='center'}
+async function genSum(){const box=$('#sumbox');if(!box)return;const top=sorted().slice(0,100);
+ if(S.key&&SUMMODE==='posters'){top.forEach(wantPoster);for(let i=0;i<30&&top.some(f=>f.p===''||f.p==null);i++)await wait(300)}
+ const L=u=>new Promise(r=>{if(!u||u==='-')return r(null);const m=new Image();m.crossOrigin='anonymous';m.onload=()=>r(m);m.onerror=()=>r(null);setTimeout(()=>r(null),8000);m.src=u}),ims=SUMMODE==='titles'?[]:await Promise.all(top.map(f=>L(f.p)));
+ if(V!=='sum')return;
+ if(S.key&&M.stage==='done')await loadTopMeta(6000);if(V!=='sum')return;
+ const facts=topFacts(top),H=1920+(facts.length?facts.length*42+10:0);
+ const c=document.createElement('canvas');c.width=1080;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#12151a';x.fillRect(0,0,1080,H);x.textAlign='center';x.fillStyle='#ece8df';x.font='700 84px Georgia,serif';x.fillText('Mon top '+top.length+' films',540,125);
+ x.fillStyle='#8a93a0';x.font='32px system-ui,sans-serif';x.fillText(new Date().toLocaleDateString('fr-FR'),540,175);
+ const cw=97.8,ch=cw*1.5,g=6;
+ if(SUMMODE==='titles')drawTitles(x,top);else top.forEach((f,i)=>{const px=24+(i%10)*(cw+g),py=215+(i/10|0)*(ch+g);
+  if(ims[i])x.drawImage(ims[i],px,py,cw,ch);
+  else{x.fillStyle='#242b36';x.fillRect(px,py,cw,ch);x.fillStyle='#8a93a0';x.font='12px system-ui,sans-serif';x.textAlign='center';let ln='',ys=py+44;
+   f.t.split(' ').forEach(t=>{if((ln+' '+t).trim().length>11){x.fillText(ln,px+cw/2,ys);ys+=15;ln=t}else ln=(ln+' '+t).trim()});x.fillText(ln,px+cw/2,ys)}
+  x.fillStyle='rgba(18,21,26,.85)';x.fillRect(px,py,38,24);x.fillStyle='#5ec2b7';x.font='700 18px system-ui,sans-serif';x.textAlign='center';x.fillText(i+1,px+19,py+18)});
+ facts.forEach((t,i)=>{x.fillStyle='#ece8df';x.font='600 30px system-ui,sans-serif';x.textAlign='center';x.fillText(t,540,1905+i*42)});
+ x.fillStyle='#8a93a0';x.font='28px system-ui,sans-serif';x.textAlign='center';x.fillText('Classé par duels',540,H-25);
+ SUMURL=c.toDataURL('image/png');if(!M.st.sum){M.st.sum=1;checkAch()}box.innerHTML='<img src="'+SUMURL+'" alt="Mon top 100" style="width:100%;border-radius:8px">'}
+async function shareSum(){if(!SUMURL)return;try{if(await shareFile('top100-films.png',SUMURL.split(',')[1],'Mon top '+Math.min(100,sorted().length)+' films',false)){M.st.shr=1;checkAch();return}const b=await(await fetch(SUMURL)).blob(),f=new File([b],'top100-films.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mon top '+Math.min(100,sorted().length)+' films'});M.st.shr=1;checkAch()}else saveSum()}catch(e){}}
+async function saveSum(){if(!SUMURL)return;if(await shareFile('top100-films.png',SUMURL.split(',')[1],'Enregistrer mon top',false))return;const a=document.createElement('a');a.href=SUMURL;a.download='top100-films.png';document.body.appendChild(a);a.click();a.remove()}
+function toast(m,fn){const o=document.getElementById('toast');if(o)o.remove();clearTimeout(TT);const d=document.createElement('div');d.id='toast';d.className='toast';
+ d.innerHTML='<span>'+esc(m)+'</span><button class="s" data-toastundo>Annuler</button>';document.body.appendChild(d);TOASTFN=fn;TT=setTimeout(()=>{d.remove();TOASTFN=null},8000)}
+// ---- Roue de tirage (À revoir) ----
+const WN=1000,PMAX=31,IMGC={};let WH={ids:[],rot:0};
+function wImg(f){const u=f.p;if(!u||u==='-')return null;let e=IMGC[u];if(!e){e=IMGC[u]={im:new Image(),ok:false};e.im.crossOrigin='anonymous';e.im.onload=()=>{e.ok=true;if(V==='rev')drawWheel()};e.im.src=u}return e.ok?e.im:null}
+function wheelSync(left){const ok=new Set(left.map(f=>f.id));WH.ids=WH.ids.filter(id=>ok.has(id));const rest=left.filter(f=>!WH.ids.includes(f.id));while(WH.ids.length<WN&&rest.length)WH.ids.push(rest.splice(Math.random()*rest.length|0,1)[0].id)}
+function wheelHtml(left){wheelSync(left);if(WH.ids.length<=PMAX)WH.ids.forEach(id=>{const f=byId(id);if(f)wantPoster(f)});return'<div class="wheelbox"><div class="ptr"></div><canvas id="wheel"></canvas></div>'+(left.length>PMAX?'<p class="mu" style="text-align:center">Beaucoup de films sur la roue : seuls les titres sont affichés. Ils laissent la place au fur et à mesure des tirages, et les affiches reviennent quand il en reste '+PMAX+' ou moins.</p>':'')}
+function drawWheel(){const cv=document.getElementById('wheel');if(!cv)return;const W=Math.min(360,Math.max(240,innerWidth-48)),dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.style.width=cv.style.height=W+'px';cv.width=cv.height=Math.round(W*dpr);const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const C=W/2,R=C-6,fs=WH.ids.map(byId).filter(Boolean),N=fs.length;x.clearRect(0,0,W,W);x.beginPath();x.arc(C,C,R+4,0,7);x.fillStyle='#0d1014';x.fill();
+ if(!N){x.fillStyle='#8a93a0';x.font='16px system-ui,sans-serif';x.textAlign='center';x.fillText('Roue vide',C,C);return}
+ const a=2*Math.PI/N;
+ fs.forEach((f,i)=>{x.save();x.translate(C,C);x.rotate(WH.rot+(i+.5)*a);
+  x.beginPath();x.moveTo(0,0);x.arc(0,0,R,-a/2,a/2);x.closePath();x.fillStyle=i%2?'#1b2028':'#242b36';x.fill();x.save();x.clip();
+  const chord=2*R*Math.sin(Math.min(a/2,1.2));
+  if(N<=PMAX){x.rotate(Math.PI/2);const im=wImg(f);let w=Math.min(.95*R,chord*.98),h=w*1.5;if(h>.96*R){h=.96*R;w=h/1.5}
+   if(im)x.drawImage(im,-w/2,-.97*R,w,h);else{x.fillStyle='#8a93a0';x.font='600 11px system-ui,sans-serif';x.textAlign='center';x.fillText(f.t.slice(0,16),0,-R*.55)}}
+  else{const fz=Math.max(6,Math.min(12,chord*.62));x.font='600 '+fz+'px system-ui,sans-serif';x.fillStyle='#ece8df';x.textAlign='left';let t=f.t;while(t.length>3&&x.measureText(t).width>R*.78)t=t.slice(0,-2);if(t!==f.t)t=t.trim()+'…';x.fillText(t,R*.2,fz*.35)}
+  x.restore();x.strokeStyle='#5ec2b7';x.lineWidth=N>40?.5:2;x.beginPath();x.moveTo(0,0);x.lineTo(R*Math.cos(-a/2),R*Math.sin(-a/2));x.stroke();x.restore()});
+ x.beginPath();x.arc(C,C,R,0,7);x.strokeStyle='#5ec2b7';x.lineWidth=4;x.stroke();x.beginPath();x.arc(C,C,18,0,7);x.fillStyle='#12151a';x.fill();x.stroke()}
+async function draw(){if(spin)return;const left=revPool().filter(f=>!f.v);if(!left.length)return;wheelSync(left);const N=WH.ids.length;if(!N)return;spin=true;
+ const w=Math.random()*N|0,a=2*Math.PI/N,jit=(Math.random()-.5)*a*.6,TP=2*Math.PI,base=(((-Math.PI/2+jit-(w+.5)*a-WH.rot)%TP)+TP)%TP,delta=base+TP*(4+(Math.random()*2|0)),r0=WH.rot,D=calm()?0:4800;let last=-1;
+ if(D)await new Promise(res=>{const t0=performance.now(),step=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);WH.rot=r0+delta*e;drawWheel();const idx=Math.floor((((-Math.PI/2-WH.rot)/a)%N+N)%N);if(idx!==last){last=idx;SFX.tick()}if(p<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
+ else{WH.rot=r0+delta;drawWheel()}
+ const f=byId(WH.ids[w]);SFX.coin();spin=false;if(!f){render();return}
+ const d=document.createElement('div');d.className='modal';d.id='wwin';d.innerHTML='<div class="mb winb"><p class="mu">La roue a choisi</p>'+img(f)+'<b>'+esc(f.t)+'</b><span class="mu">'+esc(f.y)+' · n°'+(sorted().indexOf(f)+1)+'</span><p class="mu">Cette affiche quitte la roue.</p><div class="bar" style="justify-content:center"><button class="s pri" data-wheelok="'+esc(f.id)+'">OK</button></div></div>';document.body.appendChild(d)}
+async function badPoster(id){const f=byId(id);if(!S.key)return;
+ try{const j=await(await fetch('https://api.themoviedb.org/3/search/movie?api_key='+encodeURIComponent(S.key)+'&query='+encodeURIComponent(f.t))).json();
+  const cs=(j.results||[]).filter(x=>x.poster_path),k=cs.findIndex(x=>'https://image.tmdb.org/t/p/w342'+x.poster_path===f.p),nx=cs[k+1];f.p=nx?'https://image.tmdb.org/t/p/w342'+nx.poster_path:'-';if(nx){f.tid=nx.id;delete f.c}
+  document.querySelectorAll('[data-p="'+CSS.escape(f.id)+'"]').forEach(e=>e.outerHTML=img(f));save()}catch(e){}}
+// Classement
+function move(id,pos){const f=byId(id),r=sorted().filter(x=>x!==f),p=Math.max(0,Math.min(r.length,pos)),a=r[p-1],b=r[p];
+ f.s=a&&b?(a.s+b.s)/2:a?a.s-1:b.s+1;save();render()}
+function bulk(a){const ids=[...SEL],rk=Object.fromEntries(sorted().map((f,i)=>[f.id,i+1]));
+ if(a==='rv'){ids.forEach(id=>{if(!M.rs.includes(id))M.rs.push(id)});SEL.clear();save();render();toast(ids.length+' film(s) ajouté(s) à ta sélection À revoir',()=>{M.rs=M.rs.filter(x=>!ids.includes(x));save();render()});return}
+ if(a==='cmp'){if(ids.length<2||M.stage==='t2')return;M.st.cmp++;CMP=ids;V='duel';pair=null;SEL.clear();render();return}
+ const done=[];ids.forEach(id=>{const f=byId(id);if(!f)return;if(a==='out'){done.push([f,f.k]);f.x=true;f.k=0}else if(a==='redo')f.d=0;else if(a==='lock')f.k=rk[id];else if(a==='unlock')f.k=0});
+ if(a==='out')M.st.out+=done.length;if(a==='lock')M.st.lock+=ids.length;checkAch();
+ if(a!=='clr')save();SEL.clear();pair=null;render();if(a==='out'&&done.length)toast(done.length+' film(s) écarté(s)',()=>{done.forEach(([f,k])=>{f.x=false;f.k=k});save();render()})}
+// Import CSV
+function parse(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'&&t[i+1]=='"'){c+='"';i++}else if(ch=='"')q=false;else c+=ch}
+ else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';if(r.length>1)rows.push(r);r=[]}else c+=ch}
+ if(c||r.length){r.push(c);rows.push(r)}return rows}
+function importText(txt){const rows=parse(txt.replace(/^\uFEFF/,'')),h=rows.shift(),
+ ix=n=>h.indexOf(n),min=0,im=h.includes('Your Rating'),cn=im?'Title':'Name',ci=im?'Const':'Letterboxd URI',cr=im?'Your Rating':'Rating',ct=ix('Title Type');let add=0;const had=S.films.length;
+ if(ix(cr)<0||ix(ci)<0||ix(cn)<0||ix('Year')<0){msg='Fichier non reconnu : choisis ratings.csv (Letterboxd) ou l\'export CSV de tes notes IMDb.';render();return}
+ rows.forEach(r=>{const n=parseFloat(r[ix(cr)])/(im?2:1),id=r[ix(ci)];if(!id||isNaN(n)||n<min||byId(id))return;if(im&&ct>=0&&!/^(movie|tvMovie)$/.test(r[ct]))return;
+  const nf={id,t:r[ix(cn)],y:r[ix('Year')],n,s:1000+(n-3)*100,d:0,p:''};if(M.stage==='done'&&n>=(M.min||3))nf.nw=1;S.films.push(nf);add++});
+ if(had>0&&add>0){M.st.newimp=1;checkAch()}
+ if(M.stage==='done'){const pn=pending().length;msg=add+' film(s) ajouté(s)'+(pn?', dont '+pn+' à placer dans ton top : va dans l\'onglet Duels.':'.');smallLater=false;save();render();return}
+ if(!M.stage&&S.films.length>=10){MINASK=true;MINV=M.min||3}
+ msg=add+' film(s) ajouté(s). Total : '+S.films.length+'. Parcours estimé à '+fmtS(M.min||3)+'★ et plus : environ '+estObj(act().length).tot+' duels (soit '+hm(estObj(act().length).tot)+').';smallLater=false;save();render()}
+function minInfo(th){const n=nAt(th);if(n<10)return{n,tot:0};const m=minDuels(n),p1=Math.min(capP1(n),Math.round(1.1*n*m/2)),aff=affLen(n),t2=t2est(n);return{n,tot:p1+aff+t2,tmax:capP1(n)+aff+t2hi(n)}}
+function minBody(th){const a=minInfo(th),b=minInfo(3);let h='<p><b>'+fmtS(th)+'★ et plus</b> : <b>'+a.n+' film'+(a.n>1?'s':'')+'</b> à classer</p>';
+ if(a.n<10)h+='<p class="msg">Pas assez de films : il en faut au moins 10 pour lancer un classement.</p>';
+ else{h+='<p>Environ <b>'+a.tot+' duels</b>, soit <b>'+hm(a.tot)+'</b> à 5 secondes par duel (jusqu\'à environ '+hm(a.tmax)+').</p>';if(a.n<100)h+='<p class="mu">Moins de 100 films : ce sera un top plus court, sans affinage.</p>'}
+ if(th<3&&a.n>=10&&b.tot){const r=a.tot/b.tot;h+='<p class="msg">⚠️ Le temps sera '+(r>=3?'très fortement ':'fortement ')+'rallongé : environ '+(r<10?r.toFixed(1).replace('.',','):Math.round(r))+' fois plus long qu\'à 3★ ('+hm(b.tot)+').</p>'}
+ else if(th>3&&a.n>=10&&b.tot&&a.tot<b.tot)h+='<p class="mu">Parcours plus court, mais les films notés moins de '+fmtS(th)+'★ ne participeront pas.</p>';
+ return h}
+const minModal=()=>{const c=MINV==null?(M.min||3):MINV;return'<div class="modal"><div class="mb"><h2>Quels films veux-tu classer ?</h2><p class="mu">Choisis la note minimale des films qui participent aux duels. Plus tu inclus de films peu aimés, plus le classement est long. Tu pourras le changer plus tard dans Réglages.</p><input type="range" id="mnr" min="0.5" max="4.5" step="0.5" value="'+c+'" style="width:100%"><div class="mu" style="display:flex;justify-content:space-between"><span>0,5★</span><span>4,5★</span></div><div id="mni">'+minBody(c)+'</div><div class="bar"><button class="s pri" data-mnok>Valider</button></div></div></div>'};
+function importCsv(file){if(/\.zip$/i.test(file.name)){if(!window.JSZip){msg='Lecture du zip indisponible : choisis le fichier ratings.csv.';render();return}JSZip.loadAsync(file).then(z=>{const e=Object.values(z.files).find(f=>/(^|\/)ratings\.csv$/i.test(f.name));if(!e){msg='Ce zip ne contient pas de fichier ratings.csv.';render();return}return e.async('uint8array').then(u=>importText(new TextDecoder('utf-8').decode(u)))}).catch(()=>{msg='Zip illisible.';render()});return}const rd=new FileReader();rd.onload=()=>importText(rd.result);rd.readAsText(file)}
+// ---- Objectifs, stats, succès, conseils ----
+const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const LADDER=[50,100,200,300,400,500,1000,5000],baseGoal=()=>200;
+function goalNow(){const t=todayS();if(!M.gt||M.gt.d!==t||M.gt.i==null)M.gt={d:t,i:0};return M.gt}
+const dayCount=()=>(M.dd&&M.dd[todayS()])||0,maxDay=()=>Math.max(0,...Object.values(M.dd||{})),revCount=()=>S.films.filter(f=>f.v&&!f.x).length;
+function streak(){let n=0;const d=new Date();for(let i=0;i<400;i++){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(M.op&&M.op[k]){n++;d.setDate(d.getDate()-1)}else if(i===0)d.setDate(d.getDate()-1);else break}return n}
+function confetti(){if(calm())return;const c=document.createElement('div');c.className='confetti';for(let i=0;i<36;i++){const s=document.createElement('span');s.textContent=['🎉','✨','🎬','⭐'][i%4];s.style.left=Math.random()*100+'%';s.style.animationDelay=Math.random()*.6+'s';s.style.fontSize=(16+Math.random()*16)+'px';c.appendChild(s)}document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
+function countDuel(){const t=todayS();M.dd[t]=(M.dd[t]||0)+1;M.st.duels++;{const hh=new Date().getHours();if(hh>=1&&hh<5)M.st.night++}
+ const g=goalNow();let hit=0;while(g.i<LADDER.length&&M.dd[t]>=LADDER[g.i]){g.i++;M.st.goals++;hit=LADDER[g.i-1]}if(g.i>=2)M.st.dbl=1;if(hit){GOAL=hit;confetti();SFX.goal()}checkAch()}
+function goalBar(){const g=goalNow(),n=dayCount(),tg=g.i>=LADDER.length?LADDER[LADDER.length-1]:LADDER[g.i],pct=Math.min(100,Math.round(n/tg*100));
+ return'<div class="goal"><span>🎯</span><div class="pb"><i style="width:'+pct+'%"></i></div><span class="mu">Objectif du jour : '+n+' / '+tg+(g.i>=LADDER.length?' ✓':'')+'</span></div>'}
+const goalModal=()=>{const g=goalNow(),nx=g.i<LADDER.length?LADDER[g.i]:0;return'<div class="modal"><div class="mb"><h2>🎉 Objectif atteint !</h2><p>'+GOAL+' duels aujourd\'hui, bravo !'+(nx?' Prochain objectif : '+nx+' duels.':' Tu as atteint tous les objectifs du jour.')+'</p><div class="bar"><button class="s pri" data-goalstop>Continuer</button></div></div></div>'};
+const GN={28:'Action',12:'Aventure',16:'Animation',35:'Comédie',80:'Crime',99:'Documentaire',18:'Drame',10751:'Familial',14:'Fantastique',36:'Histoire',27:'Horreur',10402:'Musique',9648:'Mystère',10749:'Romance',878:'Science-fiction',10770:'Téléfilm',53:'Thriller',10752:'Guerre',37:'Western'};
+const LN={en:'Anglais',fr:'Français',ja:'Japonais',ko:'Coréen',it:'Italien',es:'Espagnol',de:'Allemand',sv:'Suédois',zh:'Chinois',hi:'Hindi',ru:'Russe',pt:'Portugais',da:'Danois',pl:'Polonais',tr:'Turc',fa:'Persan',no:'Norvégien',fi:'Finnois',nl:'Néerlandais',cs:'Tchèque',hu:'Hongrois',th:'Thaï',ar:'Arabe',he:'Hébreu',el:'Grec'};
+function gen(f){if(!f||!f.g||f.g==='-')return{l:'',ids:[]};const p=String(f.g).split('|');return{l:p[0]||'',ids:(p[1]||'').split(',').filter(Boolean)}}
+function trackG(w,l){if(!w||!l)return;gen(w).ids.forEach(i=>{M.gw[i]=(M.gw[i]||0)+1;M.gd[i]=(M.gd[i]||0)+1});gen(l).ids.forEach(i=>{M.gd[i]=(M.gd[i]||0)+1})}
+const stg=()=>M.stage||'';
+const ACH=[
+['first','🎬','Premier duel','Répondre à ton premier duel.',()=>[M.st.duels,1]],
+['d50','🐣','C\'est que le début','50 duels en une seule journée.',()=>[maxDay(),50]],
+['d100','🔥','Échauffement','100 duels en une seule journée.',()=>[maxDay(),100]],
+['d200','⚡','Sur la lancée','200 duels en une seule journée.',()=>[maxDay(),200]],
+['d500','🏃','Marathon','500 duels en une seule journée.',()=>[maxDay(),500]],
+['t500','📈','500 duels','500 duels au total.',()=>[M.st.duels,500]],
+['t1000','🎯','1 000 duels','1 000 duels au total.',()=>[M.st.duels,1000]],
+['t2500','🚀','2 500 duels','2 500 duels au total.',()=>[M.st.duels,2500]],
+['t5000','🌟','5 000 duels','5 000 duels au total.',()=>[M.st.duels,5000]],
+['t10000','🤯','Ça fait beaucoup, là, non ?','10 000 duels au total.',()=>[M.st.duels,10000]],
+['goal7','🏅','7 objectifs atteints','Atteindre 7 objectifs du jour au total.',()=>[M.st.goals,7]],
+['s3','📅','3 jours d\'affilée','Ouvrir l\'application 3 jours de suite.',()=>[M.st.bs,3]],
+['s7','🗓️','Une semaine complète','Ouvrir l\'application tous les jours pendant 1 semaine.',()=>[M.st.bs,7]],
+['s14','💪','Deux semaines','Ouvrir l\'application 14 jours de suite.',()=>[M.st.bs,14]],
+['s30','👑','Un mois complet','Ouvrir l\'application 30 jours de suite.',()=>[M.st.bs,30]],
+['pal1','1️⃣','Premier groupe','Rassembler le premier groupe.',()=>[(stg()||(M.pal||0)>=1)?1:0,1]],
+['pal2','2️⃣','Deuxième groupe','Rassembler le 2e groupe.',()=>[(stg()||(M.pal||0)>=2)?1:0,1]],
+['pal3','3️⃣','Dernier groupe','Terminer la partie 1.',()=>[(stg()||paliers().ready)?1:0,1]],
+['aff','🔍','Œil de lynx','Terminer l\'affinage des films trop proches.',()=>[['affd','t2','done'].includes(stg())?1:0,1]],
+['t2','🎪','Que le tournoi commence','Lancer le tournoi inversé.',()=>[(stg()==='t2'||stg()==='done')?1:0,1]],
+['top','🏆','Top défini !','Finir le tournoi et définir ton top.',()=>[stg()==='done'?1:0,1]],
+['rev1','👀','Séance de rattrapage','Revoir 1 film du top 100.',()=>[revCount(),1]],
+['rev5','🍿','Cinéphile assidu','Revoir 5 films.',()=>[revCount(),5]],
+['rev10','🎞️','Cycle de projection','Revoir 10 films.',()=>[revCount(),10]],
+['rev25','📽️','Rétrospective','Revoir 25 films.',()=>[revCount(),25]],
+['rev100','🎖️','Intégrale','Revoir tout le top 100.',()=>[revCount(),100]],
+['out1','✂️','Premier film écarté','Écarter un film.',()=>[M.st.out,1]],
+['out10','🧹','Grand ménage','Écarter 10 films.',()=>[M.st.out,10]],
+['out25','🗑️','Tri sélectif','Écarter 25 films.',()=>[M.st.out,25]],
+['out100','🕊️','D\'un coup, là, je suis libéré','Écarter 100 films.',()=>[M.st.out,100]],
+['coin1','🪙','Pile ou face','Utiliser une fois le tirage au sort.',()=>[M.st.coin,1]],
+['coin10','🎲','Indécis','Utiliser 10 fois le tirage au sort.',()=>[M.st.coin,10]],
+['coin25','🎰','Joueur de dés','Utiliser 25 fois le tirage au sort.',()=>[M.st.coin,25]],
+['coin50','👑','Maître du hasard','Utiliser 50 fois le tirage au sort.',()=>[M.st.coin,50]],
+['coin100','🤖','« OK Google ! Fais le top à ma place »','Utiliser 100 fois le tirage au sort. Non mais faut décider des fois, hein !?',()=>[M.st.coin,100]],
+['coinfin','🪙','Pile ou face pour la gloire','Départager le tout dernier duel du tournoi (la finale) au tirage au sort.',()=>[M.st.coinfin,1]],
+['flip','🔄','Esprit changeant','Voter, revenir en arrière et revoter, puis revenir encore et voter une troisième fois sur le même duel.',()=>[M.st.flip,1]],
+['undo1','↩️','Oups !','Annuler un duel.',()=>[M.st.undo,1]],
+['lock1','📌','Place réservée','Verrouiller un film à son rang.',()=>[M.st.lock,1]],
+['cmp1','⚔️','Duel à la carte','Lancer le mode comparer.',()=>[M.st.cmp,1]],
+['sum1','🖼️','Photo de famille','Créer le résumé en image.',()=>[M.st.sum,1]],
+['shr1','📤','Fier de mon top','Partager ton résumé.',()=>[M.st.shr,1]],
+['night','🌙','Noctambule','Jouer un duel entre 1 h et 5 h du matin.',()=>[M.st.night,1]],
+['newimp','👋','Bonjour les petits nouveaux','Importer une liste qui contient au moins un nouveau film (à partir du 2ᵉ import).',()=>[M.st.newimp,1]],
+['imp500','📚','Grande vidéothèque','Importer 500 films.',()=>[S.films.length,500]],
+['eclec','🌈','Éclectique','Un top avec au moins 8 genres différents.',()=>[stg()==='done'?new Set(sorted().slice(0,100).flatMap(f=>gen(f).ids)).size:0,8]],
+['coat','🐐','COAT !','Cinéphile Of All Time : tu as eu tous les succès, tu as fini le jeu !',()=>[ACH.filter(a=>a[0]!=='coat'&&M.ach[a[0]]).length,ACH.length-1]]];
+function checkAch(silent){let n=0;ACH.forEach(a=>{if(M.ach[a[0]])return;const c=a[4]();if(c[0]>=c[1]){M.ach[a[0]]=todayS();if(!silent)ACHQ.push(a);n++}});if(n){save();achNext()}}
+function achNext(){if(ACHBUSY||!ACHQ.length)return;const a=ACHQ.shift();ACHBUSY=true;SFX.ach();const d=document.createElement('div');d.className='achtoast';d.innerHTML='<span class="ic">'+a[1]+'</span><div><b>Succès débloqué</b><br>'+esc(a[2])+'</div>';document.body.appendChild(d);setTimeout(()=>{d.remove();ACHBUSY=false;achNext()},3500)}
+const TIPS=['Pour réduire la quantité de duels, pense à retirer plusieurs films d\'une même saga et à garder seulement le meilleur.',
+'Pense aussi à retirer les films qui se retrouvent dans les duels par erreur (séries, documentaires, etc.).',
+'Pas d\'inquiétude si tu vois le même duel revenir plusieurs fois. Et pas de frustration si tu penses répondre différemment de la première fois : ça arrive et ne change pratiquement rien au résultat final.',
+'Réponds à l\'instinct : ton premier réflexe est souvent le bon.',
+'Tu peux arrêter à tout moment : tout est sauvegardé, tu reprends exactement où tu en étais.',
+'Un clic malencontreux ? Le bouton « Annuler » corrige le dernier duel.',
+'Une mauvaise affiche ? Le bouton « Mauvaise affiche » propose la suivante.',
+'Si deux films sont à égalité pour toi, choisis celui que tu reverrais en premier. Le tirage au sort existe aussi, mais il compte deux fois moins.',
+'Un film dont tu n\'as plus aucun souvenir ? Écarte-le : tu pourras le restaurer dans les Réglages.',
+'Chaque jour, l\'appli te propose des objectifs de duels (50, 100, 200, 300, 400, 500, 1 000, 5 000) et fête chacun d\'eux.',
+'Le classement reste caché pendant la partie 1 pour garder le suspense.',
+'Tes statistiques et tes succès sont dans l\'onglet Infos.'];
+function pickTip(){let i=Math.floor(Math.random()*TIPS.length);if(i===M.tipLast)i=(i+1)%TIPS.length;M.tipLast=i;return TIPS[i]}
+const tipModal=()=>'<div class="modal"><div class="mb"><h2>💡 Conseil</h2><p>'+esc(TIP)+'</p><div class="bar"><button class="s pri" data-tipok>Compris</button><button class="s" data-tipnext>Un autre conseil</button></div></div></div>';
+function initM(){M.dd=M.dd||{};M.st=Object.assign({duels:0,coin:0,undo:0,out:0,lock:0,cmp:0,sum:0,shr:0,night:0,goals:0,dbl:0,bs:0,flip:0,coinfin:0,newimp:0},M.st||{});const first=!M.ach;M.ach=M.ach||{};M.op=M.op||{};M.gw=M.gw||{};M.gd=M.gd||{};M.rs=M.rs||[];
+ if(!M.st.duels&&M.n1)M.st.duels=M.n1;M.op[todayS()]=1;M.st.bs=Math.max(M.st.bs||0,streak());goalNow();checkAch(first);if(M.tips!==0)TIP=pickTip();if(!M.intro&&!S.films.length){INTRO=true;TIP=null}if(!M.mailAsk&&window.CONTACT_MAIL)MAILASK=true}
+const revPool=()=>{const rm=M.rm||((M.rs||[]).length?'sel':'all');return rm==='all'?sorted().slice(0,100):S.films.filter(f=>!f.x&&(M.rs||[]).includes(f.id))};
+function estObj(n){const m=minDuels(n),p1=Math.min(capP1(n),Math.round(1.1*n*m/2)),aff=affLen(n),t2=t2est(n);return{tot:p1+aff+t2,tmax:capP1(n)+aff+t2hi(n)}}
+function estLine(){const e=estObj(act().length);return'<p class="mu" style="margin:4px 0">⏱ Parcours complet estimé : environ '+e.tot+' duels, soit '+hm(e.tot)+' (jusqu\'à environ '+e.tmax+', soit '+hm(e.tmax)+').</p>'}
+function bars(rows,fmt){const mx=Math.max(1e-9,...rows.map(r=>r[1]));return rows.map(r=>'<div class="brow"><span class="bl">'+esc(r[0])+'</span><div class="bb"><i style="width:'+Math.round(r[1]/mx*100)+'%"></i></div><span class="bv">'+(fmt?fmt(r):r[1])+'</span></div>').join('')}
+function statsHtml(){const pl=act(),top=M.stage==='done'?sorted().slice(0,100):null,r=sorted();
+ const cards=[['Duels joués',M.st.duels],['Aujourd\'hui',dayCount()],['Meilleure journée',maxDay()],['Jours d\'affilée',streak()],['Temps de jeu estimé',hm(M.st.duels)],['Films qui jouent',pl.length],['Films écartés',S.films.filter(f=>f.x).length],['Films revus',revCount()]];
+ let h='<div class="stat-grid">'+cards.map(c=>'<div class="stat"><b>'+c[1]+'</b><span class="mu">'+c[0]+'</span></div>').join('')+'</div>';
+ h+='<h2 class="gh">Genres</h2>';const known=pl.filter(f=>f.g&&f.g!=='-').length;
+ if(!S.key)h+='<p class="mu">Renseigne ta clé TMDB dans Réglages pour connaître les genres de tes films.</p>';
+ else{h+='<p class="mu">Genres connus : '+known+' films sur '+pl.length+'.</p>'+(known<pl.length?'<div class="bar"><button class="s" data-genload>Charger les genres manquants</button></div>':'');
+  const cnt={};pl.forEach(f=>gen(f).ids.forEach(i=>cnt[i]=(cnt[i]||0)+1));
+  const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([i,c])=>[GN[i]||('Genre '+i),c]);
+  if(rows.length){h+='<p class="mu">Les plus présents parmi tes films :</p>'+bars(rows);
+   const wr=Object.keys(M.gd).filter(i=>M.gd[i]>=15).map(i=>[GN[i]||('Genre '+i),M.gw[i]/M.gd[i]]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+   h+=wr.length?'<p class="mu">Les plus choisis dans tes duels (part de victoires) :</p>'+bars(wr,x=>Math.round(x[1]*100)+' %'):'<p class="mu">Pas encore assez de duels pour dire quels genres tu choisis le plus.</p>'}
+  if(top){const c2={};top.forEach(f=>gen(f).ids.forEach(i=>c2[i]=(c2[i]||0)+1));const r2=Object.entries(c2).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([i,c])=>[GN[i]||('Genre '+i),c]);if(r2.length)h+='<p class="mu">Dans ton top 100 :</p>'+bars(r2)}}
+ const dec=rows=>{const c={};rows.forEach(f=>{const y=parseInt(f.y);if(y>1800){const d=Math.floor(y/10)*10;c[d]=(c[d]||0)+1}});return Object.entries(c).sort((a,b)=>a[0]-b[0]).map(([d,n])=>[d+'s',n])};
+ h+='<h2 class="gh">Décennies</h2>'+bars(dec(pl));if(top)h+='<p class="mu">Dans ton top 100 :</p>'+bars(dec(top));
+ const lg={};pl.forEach(f=>{const l=gen(f).l;if(l)lg[l]=(lg[l]||0)+1});const lr=Object.entries(lg).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([l,c])=>[LN[l]||l.toUpperCase(),c]);
+ if(lr.length)h+='<h2 class="gh">Langues d\'origine</h2>'+bars(lr);
+ const nt=rows=>{const c={};rows.forEach(f=>c[f.n]=(c[f.n]||0)+1);return Object.keys(c).sort((a,b)=>b-a).map(k=>[fmtS(k)+'★',c[k]])};
+ h+='<h2 class="gh">Notes d\'origine</h2>'+bars(nt(pl));if(top)h+='<p class="mu">Dans ton top 100 :</p>'+bars(nt(top));
+ h+=top?topStatsHtml(top,r):'<h2 class="gh">Ton top 100 en détail</h2><p class="mu">🔒 Réalisateurs, acteurs, studios… : disponibles quand ton top est défini.</p>';
+ h+='<h2 class="gh">Surprises</h2>';
+ if(!top)h+='<p class="mu">🔒 Disponibles quand ton top est défini, pour garder le suspense.</p>';
+ else{const row=f=>'<div class="row"><span class="r">'+(r.indexOf(f)+1)+'</span><div class="t"><b>'+esc(f.t)+'</b> <span class="mu">'+esc(f.y)+' · noté '+fmtS(f.n)+'★</span></div></div>',up=top.filter(f=>f.n<=3.5).slice(0,5),miss=r.slice(100).filter(f=>f.n>=4.5).slice(0,5);
+  h+='<p class="mu">Les films peu notés qui ont brillé :</p>'+(up.length?up.map(row).join(''):'<p class="mu">Aucun.</p>')+'<p class="mu">Les films très bien notés restés hors du top :</p>'+(miss.length?miss.map(row).join(''):'<p class="mu">Aucun.</p>')}
+ return h}
+const SECRET=new Set(['coinfin','flip','eclec','t10000','out100','coin100','coat']);
+function achHtml(){return'<p class="mu"><b>'+ACH.filter(a=>M.ach[a[0]]).length+' / '+ACH.length+'</b> succès débloqués. Certains sont secrets : à toi de les découvrir en jouant.</p>'+ACH.map(a=>{const c=a[4](),ok=!!M.ach[a[0]];
+  if(SECRET.has(a[0])&&!ok)return'<div class="ach lock"><span class="ic">❓</span><div class="t"><b>Succès secret</b><br><span class="mu">À découvrir en jouant…</span></div></div>';
+  return'<div class="ach'+(ok?'':' lock')+'"><span class="ic">'+(ok?a[1]:'🔒')+'</span><div class="t"><b>'+esc(a[2])+'</b><br><span class="mu">'+esc(a[3])+(ok?' · '+M.ach[a[0]]:(c[1]>1?' · '+Math.min(c[0],c[1])+' / '+c[1]:''))+'</span></div></div>'}).join('')}
+const infoSeg=()=>'<div class="bar seg"><button class="s'+(INFOT==='exp'?' on':'')+'" data-it="exp">Explications</button><button class="s'+(INFOT==='stats'?' on':'')+'" data-it="stats">Stats</button><button class="s'+(INFOT==='ach'?' on':'')+'" data-it="ach">Succès</button><button class="s'+(INFOT==='hist'?' on':'')+'" data-it="hist">Historique</button></div>';
+// ---- Version autonome : stockage local, sauvegarde, partage, Android ----
+function backupData(){return JSON.stringify({app:'creetontop100',v:1,date:new Date().toISOString(),films:S.films,m:M,pr:PR,log:(S.log||[]).slice(0,200)})}
+async function shareFile(name,data,title,isText,text,dlg){const C=window.Capacitor,P=C&&C.Plugins;
+ if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){try{const r=await P.Filesystem.writeFile(isText?{path:name,data,directory:'CACHE',encoding:'utf8'}:{path:name,data,directory:'CACHE'});await P.Share.share({title,text:text||undefined,url:r.uri,dialogTitle:dlg||title});return true}catch(e){return false}}
+ if(!C&&navigator.canShare&&navigator.share){try{const f=new File([data],name,{type:isText?'application/json':'application/octet-stream'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title,text:text||undefined});return true}}catch(e){if(e&&e.name==='AbortError')return true}}
+ return false}
+function webDownload(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},500)}
+async function doBackup(mail){const name='top100-sauvegarde-'+todayS()+'.json',json=backupData();persist();
+ const sub='Sauvegarde Crée ton top 100 - '+todayS(),txt='Ma sauvegarde de Crée ton top 100 du '+todayS()+'.\n\nGarde ce mail. Pour restaurer tes données : enregistre la pièce jointe sur le téléphone, puis ouvre l\'appli, Réglages, « Restaurer une sauvegarde », et choisis ce fichier.';
+ const sent=mail?await shareFile(name,json,sub,true,txt,'Envoie-toi ta sauvegarde : choisis Gmail ou ton application mail'):await shareFile(name,json,'Sauvegarde Crée ton top 100',true);
+ if(!sent)webDownload(name,new Blob([json],{type:'application/json'}));
+ M.lastBackup=todayS();save();msg=(mail&&sent?'Sauvegarde prête à envoyer par mail : ':'Sauvegarde créée : ')+name;render()}
+function doRestore(file){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(d.app!=='creetontop100'||!Array.isArray(d.films))throw 0;
+ if(!confirm('Restaurer cette sauvegarde ? Les données actuelles seront remplacées ('+d.films.length+' films).'))return;LS.set('films',d.films);LS.set('m',d.m||{});LS.set('pr',d.pr||{});LS.set('log',d.log||[]);location.reload()}catch(e){msg='Fichier de sauvegarde non reconnu.';render()}};rd.readAsText(file)}
+async function doExportTop(){const txt='Mon top '+Math.min(100,sorted().length)+' films\n\n'+sorted().slice(0,100).map((f,i)=>(i+1)+'. '+f.t+' ('+f.y+')').join('\n'),C=window.Capacitor,P=C&&C.Plugins;
+ if(P&&P.Share&&C.isNativePlatform&&C.isNativePlatform()){try{await P.Share.share({title:'Mon top 100',text:txt});return}catch(e){}}
+ if(navigator.share){try{await navigator.share({title:'Mon top 100',text:txt});return}catch(e){}}
+ try{await navigator.clipboard.writeText(txt);msg='Top copié dans le presse-papiers.'}catch(e){webDownload('mon-top-100.txt',new Blob([txt],{type:'text/plain'}));msg='Top enregistré dans un fichier texte.'}render()}
+function bkCheck(){if((M.st.duels||0)<50)return;const l=M.lastBackup?new Date(M.lastBackup).getTime():0;if(Date.now()-l>30*864e5&&Date.now()>(Number(M.bkSnooze)||0))BKREM=true}
+const bkModal=()=>'<div class="modal"><div class="mb"><h2>💾 Pense à sauvegarder</h2><p>'+(M.lastBackup?'Ta dernière sauvegarde date du '+esc(M.lastBackup)+'.':'Tu n\'as pas encore fait de sauvegarde.')+' Tes données sont enregistrées sur ce téléphone seulement : une sauvegarde (un simple fichier) te permet de tout retrouver si tu changes de téléphone ou si tu désinstalles l\'appli.</p><p class="mu">Le plus simple : envoie-la-toi par mail, et garde le message.</p><div class="bar"><button class="s pri" data-bkmail>Envoyer par mail</button><button class="s" data-bkdo>Enregistrer ailleurs</button><button class="s" data-bklater>Plus tard</button></div></div></div>';
+const welcome=()=>'<div class="panel warn"><b>📝 Avant de commencer</b><p style="margin:6px 0"><b>Prends d\'abord le temps d\'enregistrer tous les films que tu as vus, avec leur note, sur Letterboxd ou IMDb.</b> Un film qui n\'y figure pas ne pourra jamais entrer dans ton top 100.</p></div><div class="panel"><b>👋 Bienvenue !</b><p class="mu" style="margin:6px 0">Cette application t\'aide à construire ton top 100 de films en les comparant deux par deux.</p><ol class="steps"><li><div><b>Récupère ta liste</b><span>Exporte tes notes depuis Letterboxd (un fichier zip) ou IMDb (un fichier CSV). Le détail est dans Infos.</span></div></li><li><div><b>Importe-la</b><span>Dans Réglages, choisis le fichier. Le zip de Letterboxd s\'importe tel quel.</span></div></li><li><div><b>Joue les duels</b><span>Choisis ton préféré à chaque duel : l\'appli fait le reste.</span></div></li></ol><div class="bar"><button class="s pri" data-impgo>Importer mes films</button><button class="s" data-v="guide">Lire les explications</button></div></div>';
+// Mises à jour de l'appli et inscription aux mails
+const buildNum=()=>{const m=/(\d+)$/.exec(String(window.APP_VERSION||''));return m?+m[1]:0};
+async function checkUpdate(manual){
+ const u=window.UPDATE_URL;
+ if(!u){if(manual){UPDMSG='Les mises à jour automatiques ne sont pas activées dans cette version.';render()}return}
+ if(!manual&&Date.now()-UPDCHK<36e5)return;
+ UPDCHK=Date.now();if(manual){UPDMSG='Vérification en cours…';render()}
+ try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+  const j=await r.json(),n=+j.version;if(!(n>0)||!j.url)throw 0;
+  if(n>buildNum()){const sk=M.updSkip;if(manual||!(sk&&sk.v===n&&sk.d===todayS())){UPD=j;UPDMSG='';render()}}
+  else if(manual){UPDMSG='Tu as déjà la dernière version ('+(window.APP_VERSION||'dev')+').';render()}
+ }catch(e){if(manual){UPDMSG='Impossible de vérifier pour le moment : vérifie ta connexion internet.';render()}}}
+const updModal=()=>'<div class="modal"><div class="mb"><h2>🆕 Nouvelle version disponible</h2><p><b>Version '+esc(UPD.name||UPD.version)+'</b> (tu as la '+esc(window.APP_VERSION||'dev')+').</p>'+(UPD.notes?'<p class="mu" style="white-space:pre-line">'+esc(UPD.notes)+'</p>':'')+(UPDDL&&UPDDL.pct>=0?'<p><b>Téléchargement en cours…</b> <span id="dlp">'+UPDDL.pct+' %</span></p><div style="height:10px;border-radius:6px;background:#2a2f37;overflow:hidden"><div id="dlb" style="height:100%;width:'+UPDDL.pct+'%;background:#2bb3a3"></div></div><p class="mu">Android va ensuite te proposer d\'installer : touche <b>Installer</b>, puis <b>Ouvrir</b>.</p>':(UPDDL&&UPDDL.msg?'<p class="msg">'+esc(UPDDL.msg)+'</p>':'<p class="mu">Touche « Mettre à jour » : l\'appli télécharge la nouvelle version, puis Android te propose de l\'installer <b>par-dessus l\'ancienne</b> (touche <b>Installer</b>, puis <b>Ouvrir</b>). Tes données sont conservées. Ne désinstalle jamais l\'application avant.</p>'))+'<div class="bar">'+(UPDDL&&UPDDL.pct>=0?'':'<button class="s pri" data-updgo>Mettre à jour</button>'+(UPDDL&&UPDDL.web?'<button class="s" data-updweb>Ouvrir dans le navigateur</button>':'')+'<button class="s" data-updlater>Plus tard</button>')+'</div></div></div>';
+async function updInstall(){const P=PL('BrowserOpener');if(!P){UPDDL={pct:-1,web:1,msg:'Le téléchargement intégré n\'est pas disponible sur cette version.'};render();return}
+ UPDDL={pct:0};render();let h=null;
+ try{const l=P.addListener('dlprogress',e=>{if(UPDDL)UPDDL.pct=e.pct;const a=document.getElementById('dlp'),b=document.getElementById('dlb');if(a)a.textContent=e.pct+' %';if(b)b.style.width=e.pct+'%'});h=l&&l.then?await l:l}catch(_){}
+ try{await P.installApk({url:UPD.url});UPDDL=null;render()}
+ catch(e){const perm=e&&e.code==='perm';UPDDL={pct:-1,web:!perm,msg:perm?'Android a ouvert un écran : autorise « Crée ton top 100 » à installer des applications, puis reviens ici et retouche « Mettre à jour ».':'Le téléchargement direct a échoué ('+String((e&&(e.message||e.code))||e).slice(0,80)+').'};render()}
+ try{h&&h.remove&&h.remove()}catch(_){}}
+const mailTo=(sub,body)=>'mailto:'+window.CONTACT_MAIL+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+const mailModal=()=>'<div class="modal"><div class="mb"><h2>📬 Être prévenu des mises à jour</h2><p>Cette application n\'est pas sur le Play Store : les nouvelles versions te sont donc envoyées <b>par mail</b>, avec le lien de téléchargement.</p><p class="mu">Laisse ton adresse pour les recevoir. Elle sert <b>uniquement</b> à ça. Elle reste sur ton téléphone : l\'appli prépare seulement un message à envoyer à la personne qui t\'a donné l\'application, pour qu\'elle t\'ajoute à sa liste. Tu peux te désinscrire quand tu veux (dans Réglages, ou en répondant à un mail).</p><div class="bar"><input id="mailin" type="email" inputmode="email" autocomplete="email" placeholder="ton@adresse.fr" value="'+esc(MAILV||M.mail||'')+'"></div>'+(MAILMSG?'<p class="msg">'+esc(MAILMSG)+'</p>':'')+'<div class="bar"><button class="s pri" data-mailgo>M\'inscrire</button><button class="s" data-mailno>Non merci</button></div></div></div>';
+function initNative(){const C=window.Capacitor,P=C&&C.Plugins;if(!(C&&C.isNativePlatform&&C.isNativePlatform()&&P))return;
+ try{if(P.StatusBar){P.StatusBar.setStyle({style:'DARK'});P.StatusBar.setBackgroundColor({color:'#12151a'})}}catch(e){}
+ try{if(P.App)P.App.addListener('backButton',()=>{const m=document.querySelector('.modal');if(m){const b=m.querySelector('[data-rankback],[data-mosno],[data-inslater],[data-impx],[data-tipok],[data-goalstop],[data-bklater],[data-small=later],[data-palok],[data-affok],[data-revok],[data-podnext],[data-wheelok],[data-stakeok],[data-updlater],[data-mailno],[data-donego=x]');if(b)b.click();return}
+  if(V!=='duel'&&!(V==='t2'&&M.stage==='t2')){V='duel';pair=null;render();return}if(V==='duel')P.App.exitApp()})}catch(e){}}
+
+
+
+// ---- Infos du top 100 (réalisateurs, acteurs…) ----
+let CRBUSY=false,CRTRIED=false;
+async function fetchCredits(f){const k=encodeURIComponent(S.key);
+ try{if(!f.tid){const j=await(await fetch('https://api.themoviedb.org/3/search/movie?api_key='+k+'&query='+encodeURIComponent(f.t)+'&year='+f.y)).json(),r0=j.results&&j.results[0];if(!r0){f.c='-';return true}f.tid=r0.id}
+  const j=await(await fetch('https://api.themoviedb.org/3/movie/'+f.tid+'?api_key='+k+'&language=fr-FR&append_to_response=credits')).json();
+  if(!j||!j.id){f.c='-';return true}
+  const cr=j.credits||{},crew=cr.crew||[];
+  f.c={d:crew.filter(x=>x.job==='Director').map(x=>x.name).slice(0,3),a:(cr.cast||[]).slice(0,5).map(x=>x.name),m:crew.filter(x=>x.job==='Original Music Composer'||x.job==='Composer').map(x=>x.name).slice(0,2),s:(j.production_companies||[]).slice(0,3).map(x=>x.name),p:(j.production_countries||[]).map(x=>x.name),r:j.runtime||0};return true}
+ catch(e){return false}}
+async function loadTopMeta(maxMs){if(!S.key||M.stage!=='done'||CRBUSY)return;CRBUSY=true;const t0=Date.now(),q=sorted().slice(0,100).filter(f=>!f.c);let i=0,n=0;
+ const w=async()=>{while(i<q.length&&Date.now()-t0<(maxMs||1e9)){const f=q[i++];if(await fetchCredits(f)){n++;if(n%10===0&&V==='guide'&&INFOT==='stats')render()}}};
+ await Promise.all([w(),w(),w(),w()]);CRBUSY=false;save();if(V==='guide'&&INFOT==='stats')render()}
+function topStatsHtml(top,r){
+ let h='<h2 class="gh">Ton top 100 en détail</h2>';
+ if(!S.key)return h+'<p class="mu">Renseigne ta clé TMDB dans Réglages pour connaître les réalisateurs et acteurs de tes films.</p>';
+ const done=top.filter(f=>f.c&&f.c!=='-'),left=top.filter(f=>!f.c).length;
+ if(left&&!CRBUSY&&!CRTRIED){CRTRIED=true;setTimeout(()=>loadTopMeta(),60)}
+ h+='<p class="mu">Infos trouvées pour '+done.length+' films sur '+top.length+(CRBUSY?' · chargement en cours…':'')+'.</p>';
+ if(left&&!CRBUSY)h+='<div class="bar"><button class="s" data-crload>Charger / réessayer</button></div>';
+ if(!done.length)return h;
+ const rk=f=>r.indexOf(f)+1,rowf=f=>'<div class="row"><span class="r">'+rk(f)+'</span><div class="t"><b>'+esc(f.t)+'</b> <span class="mu">'+esc(f.y)+'</span></div></div>';
+ const tally=(key,min,max)=>{const m={};done.forEach(f=>{[...new Set(f.c[key])].forEach(n=>(m[n]=m[n]||[]).push(f))});
+  return Object.entries(m).filter(e=>e[1].length>=min).sort((a,b)=>b[1].length-a[1].length||rk(a[1][0])-rk(b[1][0])).slice(0,max)};
+ const sec=(title,rows,none)=>'<p class="mu" style="margin-top:12px"><b>'+title+'</b></p>'+(rows.length?rows.map(([n,fs])=>{fs.sort((a,b)=>rk(a)-rk(b));return'<details class="rep"><summary><b>'+esc(n)+'</b> · '+fs.length+' films <span class="mu">(rangs '+fs.map(rk).join(', ')+')</span></summary>'+fs.map(rowf).join('')+'</details>'}).join(''):'<p class="mu">'+none+'</p>');
+ h+=sec('Réalisateurs les plus présents',tally('d',2,8),'Aucun réalisateur n\'apparaît deux fois.');
+ let ac=tally('a',3,10),amin=3;if(!ac.length){ac=tally('a',2,10);amin=2}
+ h+=sec('Acteurs qui reviennent le plus <span class="mu">(têtes d\'affiche)</span>',ac,'Aucun acteur n\'apparaît deux fois.');
+ h+=sec('Compositeurs',tally('m',2,6),'Aucun compositeur n\'apparaît deux fois.');
+ h+=sec('Studios',tally('s',3,6),'Aucun studio n\'apparaît trois fois.');
+ const pc={};done.forEach(f=>new Set(f.c.p).forEach(n=>pc[n]=(pc[n]||0)+1));const pr=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ if(pr.length)h+='<p class="mu" style="margin-top:12px"><b>Pays de production</b></p>'+bars(pr);
+ const rt=done.filter(f=>f.c.r>0);if(rt.length){const avg=Math.round(rt.reduce((a,f)=>a+f.c.r,0)/rt.length),hm2=m=>Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'),lo=rt.reduce((a,f)=>f.c.r<a.c.r?f:a),hi=rt.reduce((a,f)=>f.c.r>a.c.r?f:a);
+  h+='<p class="mu" style="margin-top:12px"><b>Durée</b> : en moyenne '+hm2(avg)+'. Le plus court : '+esc(lo.t)+' ('+hm2(lo.c.r)+'). Le plus long : '+esc(hi.t)+' ('+hm2(hi.c.r)+').</p>'}
+ return h}
+function topFacts(top){const m={d:{},a:{}};top.forEach(f=>{if(f.c&&f.c!=='-'){new Set(f.c.d).forEach(n=>m.d[n]=(m.d[n]||0)+1);new Set(f.c.a).forEach(n=>m.a[n]=(m.a[n]||0)+1)}});
+ const best=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0],d=best(m.d),a=best(m.a),out=[];
+ if(d&&d[1]>=2)out.push('Réalisateur le plus présent : '+d[0]+' ('+d[1]+')');if(a&&a[1]>=2)out.push('Acteur le plus présent : '+a[0]+' ('+a[1]+')');return out}
+
+
+// ---- Enjeu des dernières places ----
+function stakeHtml(){const L=STAKEM,fin=L===2,cl=(calm()?' calm':'')+(fin?' fin':''),st=t2run(),fs=st.need?st.need.map(i=>byId(M.pool[i])).filter(Boolean):[];
+ if(fin)fs.forEach(wantPoster);
+ return'<div class="modal"><div class="mb stk'+cl+'">'+(fin?'<p class="mu">Il ne reste que deux films…</p><div class="big">FINALE</div><div class="vs">'+fs.map(f=>'<div class="pimg">'+img(f)+'<br><b>'+esc(f.t)+'</b></div>').join('<span class="x">⚔️</span>')+'</div><p><b>Le gagnant prend la 1ʳᵉ place.</b><br>L\'autre prend la 2ᵉ.</p>':'<p class="mu">Il reste '+L+' films en lice…</p><div class="big">N°'+L+'</div><h2>La '+L+'ᵉ place est en jeu</h2><p class="mu">Les prochains duels désignent qui sera classé '+L+'ᵉ.</p>')+'<div class="bar" style="justify-content:center"><button class="s pri" data-stakeok>'+(fin?'Jouer la finale':'C\'est parti')+'</button></div></div></div>'}
+// ---- Podium ----
+function podiumHtml(){const n=PODIUM.n,T=sorted().slice(0,3),cl=calm()?' calm':'';
+ if(n===0)return'<div class="modal"><div class="mb pod'+cl+'"><div class="medal">🏆</div><h2>Le podium</h2><p>Ton top 100 est défini. Découvre maintenant les trois premiers, du 3<sup>e</sup> au 1<sup>er</sup>…</p><div class="bar" style="justify-content:center"><button class="s pri" data-podnext>Découvrir la 3ᵉ place</button></div></div></div>';
+ const r=4-n,f=T[r-1];if(!f){PODIUM=null;DONE=true;return''}wantPoster(f);
+ const head=r===1?'<div class="rays"></div><span class="crown">👑</span>':'<div class="medal">'+(r===2?'🥈':'🥉')+'</div>',lab=r===1?'1ʳᵉ place · ton film préféré !':r+'ᵉ place';
+ return'<div class="modal"><div class="mb pod g'+r+cl+'">'+head+'<h2>'+lab+'</h2><div class="pimg">'+img(f)+'</div><p><b>'+esc(f.t)+'</b><br><span class="mu">'+esc(f.y)+'</span></p><div class="bar" style="justify-content:center"><button class="s pri" data-podnext>'+(r===1?'Voir mon top 100':'Suite')+'</button></div></div></div>'}
+// ---- Nouveaux films : placement par duels ----
+function pendHtml(){const n=pending().length;if(!n||M.ins)return'';return'<div class="panel"><b>🆕 '+n+' nouveau'+(n>1?'x':'')+' film'+(n>1?'s':'')+' à placer</b><p class="mu" style="margin:4px 0">Chaque nouveau film affronte quelques films de ton top 100 (environ 7 duels) pour trouver sa place. Les duels sont stricts.</p><div class="bar"><button class="s pri" data-insgo>Placer les nouveaux films</button></div></div>'}
+function insNext(){const p=pending();if(!p.length){const n=(M.ins&&M.ins.done)||0;M.ins=null;snap('ajout');SFX.place();toast(n+' nouveau'+(n>1?'x':'')+' film'+(n>1?'s':'')+' placé'+(n>1?'s':'')+' !');return}
+ const top=sorted().slice(0,100).map(f=>f.id),keep=M.ins&&M.ins.done||0,tot=M.ins&&M.ins.tot||p.length;M.ins={cur:p[0].id,top,lo:0,hi:top.length,h:[],done:keep,tot};pair=null}
+function insPlace(pos){const x=byId(M.ins.cur),T=M.ins.top,ab=pos>0?byId(T[pos-1]):null,bl=pos<T.length?byId(T[pos]):null;
+ if(ab&&bl)x.s=(ab.s+bl.s)/2;else if(!ab&&bl)x.s=bl.s+8;else if(ab)x.s=Math.min(x.s,ab.s-1);
+ delete x.nw;M.ins.done++;SFX.place();insNext();save();render()}
+function insHtml(){const I=M.ins,x=byId(I.cur);if(!x){insNext();return''}const T=I.top,m=(I.lo+I.hi)>>1,o=byId(T[m]);if(!o){I.lo=I.hi=Math.min(I.lo,T.length);return''}
+ pair=[x,o];INSW=(parseInt(hk(x.id,o.id),36)&1)===1;if(INSW)pair=[o,x];pair.forEach(wantPoster);
+ const left=Math.ceil(Math.log2(Math.max(1,I.hi-I.lo+1)));
+ return'<div class="panel"><b>🆕 Nouveau film '+(I.done+1)+' sur '+I.tot+'</b><p class="mu" style="margin:4px 0">Lequel préfères-tu ? Encore '+left+' duel'+(left>1?'s':'')+' environ pour placer « '+esc(x.t)+' ». ⚖️ Duels stricts.</p></div><p class="q">'+phrase('n')+'</p><div class="duel">'+pair.map((f,i)=>`<div><button class="card" data-ins="${i}">${img(f)}<b>${esc(f.t)}</b><span>${esc(f.y)}</span></button><button class="s" data-bad="${esc(f.id)}">Mauvaise affiche</button></div>`).join('')+'</div><div class="bar"><button class="s" data-insundo '+(I.h.length?'':'disabled')+'>Annuler le dernier duel</button><button class="s" data-insout>Hors de mon top 100</button><button class="s" data-inslater>Plus tard</button></div>'}
+function insAns(i){const I=M.ins,x=byId(I.cur),m=(I.lo+I.hi)>>1,o=byId(I.top[m]);if(!x||!o)return;const xw=(INSW?1-i:i)===0,w=xw?x:o,l=xw?o:x;
+ I.h.push([I.lo,I.hi,w.id,l.id]);PR[hk(w.id,l.id)]=w.id<l.id?1:0;noteVote(w.id,l.id);w.d++;l.d++;countDuel();trackG(w,l);
+ if(xw)I.hi=m;else I.lo=m+1;
+ if(I.lo>=I.hi){insPlace(I.lo);return}save();render()}
+function insUndo(){const I=M.ins;if(!I||!I.h.length)return;const u=I.h.pop();I.lo=u[0];I.hi=u[1];delete PR[hk(u[2],u[3])];noteUndo(u[2],u[3]);M.st.undo++;M.st.duels=Math.max(0,M.st.duels-1);const k=todayS();if(M.dd[k])M.dd[k]--;save();render()}
+// ---- Historique des tops ----
+function histHtml(){const H=M.hist||[];if(!H.length)return'<div class="panel"><b>Historique des tops</b><p class="mu" style="margin:4px 0">Chaque fois qu\'un tournoi se termine ou que de nouveaux films sont placés, une photo de ton top 100 est enregistrée ici. Rien pour l\'instant.</p></div>';
+ const T=id=>{const f=byId(id);return f?esc(f.t)+' <span class="mu">('+esc(f.y)+')</span>':'<i>film supprimé</i>'},lab={tournoi:'Tournoi terminé',ajout:'Nouveaux films placés',restauration:'Top restauré'};
+ return'<p class="mu">Les photos de ton top 100 au fil du temps. Tu peux revoir un ancien top, ou le restaurer.</p>'+H.map((e,i)=>{const pv=i?H[i-1]:null,ent=pv?e.o.filter(x=>!pv.o.includes(x)):[],out=pv?pv.o.filter(x=>!e.o.includes(x)):[],mv=pv?e.o.filter((x,r)=>pv.o.includes(x)&&pv.o.indexOf(x)!==r).length:0;
+  return{i,html:'<div class="panel"><b>'+esc(e.d)+' · '+(lab[e.k]||esc(e.k))+'</b><p class="mu" style="margin:4px 0">'+e.o.length+' films · '+e.du+' duels joués au total'+(pv?'<br>'+ent.length+' entrée'+(ent.length>1?'s':'')+', '+out.length+' sortie'+(out.length>1?'s':'')+', '+mv+' film'+(mv>1?'s':'')+' qui ont changé de place':'')+'</p>'+(ent.length?'<p class="mu" style="margin:4px 0">Entrées : '+ent.slice(0,8).map(T).join(' · ')+(ent.length>8?'…':'')+'</p>':'')+(out.length?'<p class="mu" style="margin:4px 0">Sorties : '+out.slice(0,8).map(T).join(' · ')+(out.length>8?'…':'')+'</p>':'')+'<details><summary>Voir ce top</summary><ol style="margin:6px 0 6px 22px;padding:0">'+e.o.map(id=>'<li>'+T(id)+'</li>').join('')+'</ol></details><div class="bar"><button class="s" data-hrest="'+i+'">Restaurer ce top</button></div></div>'}}).reverse().map(x=>x.html).join('')}
+
+// ---- Assistant d'import (guidé pas à pas) ----
+const IMPS={lb:[
+ ['📝 Avant tout','<p>Pour que ton top 100 soit juste, <b>tous les films que tu as vus doivent déjà être notés sur Letterboxd</b>. Un film absent de Letterboxd ne pourra jamais entrer dans ton top.</p><p class="mu">Prends ton temps pour compléter ta liste, c\'est la partie la plus importante. Quand c\'est fait, continue.</p>'],
+ ['1. Télécharge ton export','<p>Sur iPhone, on passe par <b>Safari</b> (et pas par l\'application Letterboxd).</p><ol><li>Touche <b>Copier l\'adresse</b> ci-dessous.</li><li>Ouvre <b>Safari</b>, touche la barre d\'adresse, colle l\'adresse et valide.</li><li>Connecte-toi à Letterboxd si on te le demande : le fichier <b>.zip</b> se télécharge (touche « Télécharger » si Safari te le demande). Ne l\'ouvre pas.</li><li>Reviens ici avec l\'icône de l\'application, puis touche <b>Suivant</b>.</li></ol><p><button class="s pri" data-copyurl="https://letterboxd.com/data/export/">Copier l\'adresse</button></p>'],
+ ['2. Choisis le fichier','<p>Touche le bouton ci-dessous et choisis le fichier <b>.zip</b> dans <b>Fichiers</b>, dossier <b>Téléchargements</b>.</p><p><input type="file" id="f2" accept=".csv,.zip,application/zip,text/csv"></p>']],
+ imdb:[
+ ['📝 Avant tout','<p>Pour que ton top 100 soit juste, <b>tous les films que tu as vus doivent déjà être notés sur IMDb</b>. Un film absent ne pourra jamais entrer dans ton top.</p>'],
+ ['1. Ouvre IMDb','<p><button class="s pri" data-openurl="https://www.imdb.com/list/ratings">Ouvrir IMDb dans mon navigateur</button></p><p class="mu">Connecte-toi si besoin, puis reviens dans cette application.</p>'],
+ ['2. Affiche la version ordinateur','<ul><li><b>Chrome :</b> trois points ⋮, puis <b>Version pour ordinateur</b>.</li><li><b>Safari :</b> « aA », puis <b>Demander le site pour ordinateur</b>.</li></ul>'],
+ ['3. Exporte tes notes','<ol><li>Sur la page de tes notes (« Your ratings »), touche les <b>trois points</b> (•••) en haut de la liste.</li><li>Touche <b>Export</b>.</li><li>Un fichier <b>.csv</b> se télécharge dans les Téléchargements.</li></ol><p class="mu">Pas de bouton Export ? Il change parfois de place. Dans ce cas, utilise plutôt Letterboxd (bouton « Je passe par Letterboxd » ci-dessous).</p>'],
+ ['4. Choisis le fichier','<p>Touche le bouton ci-dessous et choisis le fichier <b>.csv</b> dans les Téléchargements.</p><p><input type="file" id="f2" accept=".csv,.zip,text/csv"></p>']]};
+function PL(n){try{const C=window.Capacitor;return C&&((C.Plugins&&C.Plugins[n])||(C.registerPlugin&&C.registerPlugin(n)))||null}catch(e){return null}}
+function openExt(u){try{const C=window.Capacitor;if(/^https?:/i.test(u)&&PL('Browser')){PL('Browser').open({url:u}).catch(()=>openExt3(u));return}}catch(e){}openExt3(u)}
+function copyTxt(u){try{navigator.clipboard.writeText(u).catch(()=>cpOld(u))}catch(e){cpOld(u)}}
+function cpOld(u){try{const x=document.createElement('textarea');x.value=u;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}catch(e){}}
+function openHome(){try{const C=window.Capacitor;PL('BrowserOpener').openHome().catch(()=>openExt('https://www.google.com'))}catch(e){openExt('https://www.google.com')}}
+async function lbGo(){const C=window.Capacitor;if(!PL('BrowserOpener')){LBMSG='Cette fonction demande la dernière version de l\'application (ou l\'application installée sur Android).';render();return}
+ try{LBMSG='';const r=await PL('BrowserOpener').lbExport();const bin=atob(r.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  msg='';IMP={res:1};importCsv(new File([u8],'letterboxd-export.zip',{type:'application/zip'}))}
+ catch(e){if(!(e&&e.code==='cancel'))LBMSG='L\'import automatique a échoué. Touche Suivant pour la méthode avec ton navigateur.';render()}}
+function openExt3(u){try{const C=window.Capacitor;if(/^https?:/i.test(u)&&PL('BrowserOpener')){PL('BrowserOpener').open({url:u}).catch(()=>openExt2(u));return}}catch(e){}openExt2(u)}
+function openExt2(u){try{const C=window.Capacitor,P=C&&C.Plugins,AL=P&&P.AppLauncher;if(AL&&AL.openUrl){AL.openUrl({url:u}).catch(()=>window.open(u,'_system'));return}}catch(e){}window.open(u,'_system')}
+function impModal(){const I=IMP;if(I.res)return'<div class="modal"><div class="mb"><h2>'+(msg&&/ajouté/.test(msg)?'✅ C\'est fait !':'Lecture du fichier…')+'</h2><p>'+esc(msg||'Un instant…')+'</p><div class="bar"><button class="s pri" data-impx>'+(msg?'Continuer':'Annuler')+'</button></div></div></div>';
+ const L=IMPS[I.src],st=L[I.n],last=I.n===L.length-1;
+ return'<div class="modal"><div class="mb" style="max-height:90vh;overflow:auto"><p class="mu" style="margin:0">Importer mes films · étape '+(I.n+1)+' sur '+L.length+'</p><h2>'+st[0]+'</h2>'+st[1].replace('%%LB%%',LBMSG?'<p class="msg">'+esc(LBMSG)+'</p>':'')+'<div class="bar">'+(I.n?'<button class="s" data-impback>Retour</button>':'')+(last?'':'<button class="s pri" data-impnext>'+(I.n?'Suivant':'Je suis prêt')+'</button>')+'<button class="s" data-impx>Fermer</button></div><p class="mu" style="margin-top:10px">'+(I.src==='lb'?'<button class="s" data-impsrc="imdb">Mes films sont sur IMDb, pas sur Letterboxd</button>':'<button class="s" data-impsrc="lb">Je passe par Letterboxd</button>')+'</p></div></div>'}
+// ---- Sons et vibrations ----
+const SFX=(()=>{let ac=null;const on=()=>M.snd!==0;
+ const ctx=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}};
+ const tone=(f,t0,d,type,v)=>{if(!on())return;const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),st=a.currentTime+t0;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(v||.1,st+.015);g.gain.exponentialRampToValueAtTime(.0001,st+d);o.connect(g);g.connect(a.destination);o.start(st);o.stop(st+d+.03)};
+ const seq=(n,gap,d,type,v)=>n.forEach((f,i)=>tone(f,i*gap,d||.25,type,v));
+ const vib=ms=>{if(M.vib===0)return;try{const C=window.Capacitor,H=C&&C.Plugins&&C.Plugins.Haptics;if(H&&H.vibrate)H.vibrate({duration:ms});else if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+ return{tap(){tone(520,0,.08,'triangle',.09);vib(12)},tick(){tone(900,0,.04,'square',.04)},coin(){seq([440,660,880],.09,.2,'triangle',.1);vib(40)},
+  goal(){seq([523,659,784,1047],.11,.3,'triangle',.12);vib(60)},ach(){seq([784,988,1319],.1,.3,'sine',.12);vib(50)},reveal(){seq([392,523,659],.12,.3,'triangle',.11);vib(40)},
+  fanfare(){seq([523,659,784,659,784,1047],.13,.35,'triangle',.13);vib(150)},place(){seq([600,800],.09,.2,'sine',.1);vib(30)},drum(f){for(let i=0;i<14;i++)tone(110+i*7,i*.07,.06,'square',.05+i*.004);tone(f?65:98,1,.5,'sawtooth',.18);if(f){tone(523,1.05,.9,'triangle',.12);tone(784,1.05,.9,'triangle',.12)}vib(f?300:80)},podium(r){if(r===3){seq([330,415],.14,.35,'triangle',.11);vib(40)}else if(r===2){seq([392,494,587],.13,.35,'triangle',.12);vib(70)}else{seq([523,659,784,1047,784,1047,1319,1568],.12,.5,'triangle',.14);tone(131,0,1.6,'sine',.16);tone(1047,1.1,1.4,'triangle',.1);vib(250)}}}})();
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-c],[data-t2],[data-ins]'))SFX.tap()},true);
+// ---- Paires jouées, accueil, duels stricts ----
+function hk(a,b){const s=a<b?a+'|'+b:b+'|'+a;let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(36)}
+const pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function noteVote(a,b){const k=pk(a,b);if(FLIP.k===k){if(FLIP.u>=2)M.st.flip=1}else FLIP={k:'',u:0}}
+function noteUndo(a,b){const k=pk(a,b);if(FLIP.k===k)FLIP.u++;else FLIP={k:k,u:1}}
+const affLen=n=>{if(n<=100)return 0;const lo=Math.min(70,Math.max(0,n-70)),hi=Math.min(n,140);return(hi-lo)*2};
+const introModal=()=>'<div class="modal"><div class="mb"><h2>📝 Avant de commencer</h2><p><b>Prends d\'abord le temps d\'enregistrer tous les films que tu as vus, avec leur note, sur Letterboxd ou IMDb.</b></p><p>C\'est important : un film qui n\'y figure pas ne pourra jamais entrer dans ton top 100. Compte une bonne soirée si tu as beaucoup de films à ajouter, ça en vaut la peine.</p><div class="bar"><button class="s pri" data-introok>C\'est fait, je continue</button><button class="s" data-introlater>Je vais d\'abord le faire</button></div></div></div>';
+const strictModal=()=>'<div class="modal"><div class="mb"><h2>⚖️ Duels stricts</h2><p>À partir de maintenant, <b>chaque duel est définitif</b> : le film que tu choisis sera classé au-dessus de son adversaire, pour de bon.</p><p class="mu">Les duels déjà joués ne te sont pas reposés. Un clic malencontreux ? « Annuler le dernier duel » reste disponible.</p><div class="bar"><button class="s pri" data-strictok>Compris, on y va</button></div></div></div>';
+// Vues
+function render(){if(M.small&&act().length>=100)M.small=0;if(M.stage==='t2'&&V==='duel')V='t2';if(M.stage!=='t2'&&M.stage!=='done'&&V==='t2')V='duel';
+ document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===V);if(b.dataset.v==='t2')b.style.display=(M.stage==='t2'||M.stage==='done')?'':'none';{const ic=b.querySelector('i');if(ic){if(b.dataset.v==='rank')ic.textContent=rankState()==='locked'?'🔒':'🏆';if(b.dataset.v==='rev')ic.textContent=M.stage==='done'?'🔁':'🔒'}}if(b.dataset.v==='duel'){b.disabled=M.stage==='t2';b.title=b.disabled?'Bloqué pendant le tournoi':''}});
+ let h='';
+ if(V==='duel'){h='<h1>'+(M.stage==='aff'?'Affinage des films trop proches':M.stage==='affd'?'Affinage terminé':'Lequel préfères-tu ?')+'</h1>'+(CMP?'<p class="msg">Mode comparaison : '+CMP.length+' films. <button class="s" data-endcmp>Quitter</button></p>':'');
+  if(M.stage==='done'&&!M.ins&&!CMP)h+=pendHtml();
+  if(act().filter(f=>!f.k).length<2&&!(CMP&&CMP.length>1))h+=welcome();
+  else if(M.ins&&M.stage==='done'&&!CMP)h+=insHtml();
+  else if(M.stage==='affd'&&!CMP)h+='<div class="panel">'+parcours()+'<b>Affinage terminé</b><p class="mu" style="margin:4px 0">Les 100 films du top sont choisis. Le tournoi va les classer, de la 100ᵉ à la 1ʳᵉ place.</p><div class="bar"><button class="s pri" data-t2go>Lancer le tournoi</button></div></div>';
+  else{if(!pair)pair=(M.stage==='aff'&&!CMP?nextPairAff():null)||nextPair();pair.forEach(wantPoster);
+   h+=CMP?'':M.stage==='aff'?affHtml():M.stage==='done'?'<div class="panel"><b>Tournoi terminé</b><p class="mu" style="margin:4px 0">Ton top 100 est défini. Tu peux continuer à jouer des duels, mais les points peuvent faire bouger le classement : relance un tournoi pour le figer.</p></div>':partie1Html()+(smallWarn()&&smallLater?smallPanel():'');
+   h+='<p class="q">'+phrase('n')+'</p><div class="duel">'+pair.map((f,i)=>`<div><button class="card" data-c="${i}">${img(f)}<b>${esc(f.t)}</b><span>${esc(f.y)}</span></button><button class="s" data-bad="${esc(f.id)}">Mauvaise affiche</button><button class="s" data-out="${esc(f.id)}">Écarter ce film</button></div>`).join('')+'</div>'+
+   '<p class="msg" id="cm"></p><div class="bar"><button class="s" data-coin>Tirage au sort</button><button class="s" data-skip>Passer</button><button class="s" data-undo '+(UNDO.length?'':'disabled')+'>Annuler</button></div><p class="mu kb">Astuce : les touches ← et → du clavier choisissent le film de gauche ou de droite.</p><p class="mu">Le film que tu choisis gagne des points, l\'autre en perd : ces points forment ton classement (visibles dans l\'onglet Classement).</p>'}}
+ if(V==='t2'){h='<h1>Tournoi inversé</h1>';
+  if(M.stage==='done')h+='<div class="panel">'+parcours()+'<p class="msg">Tournoi terminé : tes 100 films sont dans leur ordre définitif. Au-delà du 100ᵉ, le classement reste celui des points.</p><div class="bar"><button class="s" data-v="rank">Voir le classement</button><button class="s" data-v="sum">Voir le résumé</button><button class="s" data-t2go>Relancer un tournoi</button></div></div>';
+  else{const st=t2run(),dn=M.ans.length/3,av=t2est(M.pool.length);
+   if(st.order||st.need.some(i=>!byId(M.pool[i]))){pair=null;h+='<p class="msg">Un film du tournoi a été supprimé définitivement : relance un tournoi.</p><div class="bar"><button class="s" data-t2go>Relancer un tournoi</button></div>'}
+   else{pair=st.need.map(i=>byId(M.pool[i]));T2SW=(parseInt(hk(M.pool[st.need[0]],M.pool[st.need[1]]),36)&1)===1;if(T2SW)pair=pair.slice().reverse();pair.forEach(wantPoster);if(st.left<=5&&!STAKES.has(st.left)&&!STAKEM){STAKEM=st.left;SFX.drum(st.left===2)}
+    const stk=st.left<=5?'<p class="stake'+(st.left===2?' fin':'')+'">'+(st.left===2?'🏁 FINALE · le gagnant prend la 1ʳᵉ place, l\'autre la 2ᵉ':'🎯 En jeu : la '+st.left+'ᵉ place')+'</p>':'';
+    const bd=bounds(st.K),ph=Math.max(1,st.phase),lab=[bd[0]+' → '+(bd[1]+1),bd[1]+' → '+(bd[2]+1),bd[2]+' → '+(bd[3]+1),bd[3]+' → 1'];
+    h+='<div class="panel">'+parcours()+'<b>Étape '+ph+' sur 4 : places '+bd[ph-1]+' à '+(bd[ph]+1)+(ph===4?', la finale !':'')+'</b>'+stk+'<p class="mu" style="margin:4px 0">⚖️ Duels stricts : ton choix est définitif.</p><div class="pills">'+lab.map((l,i)=>'<span class="pill'+(i<ph-1?' ok':i===ph-1?' cur':'')+'">'+(i<ph-1?'✓ ':'')+l+'</span>').join('')+'</div><div class="pb"><i style="width:'+Math.min(100,Math.round(dn/av*100))+'%"></i></div></div><p class="q">'+phrase('n')+'</p><div class="duel">'+
+    pair.map((f,i)=>`<div><button class="card" data-t2="${i}">${img(f)}<b>${esc(f.t)}</b><span>${esc(f.y)}</span></button><button class="s" data-bad="${esc(f.id)}">Mauvaise affiche</button></div>`).join('')+'</div><p class="msg" id="cm"></p><div class="bar"><button class="s" data-coin>Tirage au sort</button><button class="s" data-t2undo '+(dn?'':'disabled')+'>Annuler le dernier duel</button><button class="s" data-t2cancel>Annuler le tournoi</button></div><p class="mu kb">Astuce : les touches ← et → du clavier choisissent le film de gauche ou de droite.</p>'}}}
+ if(V==='rank'&&rankState()==='locked')h=lockedHtml('Classement');else if(V==='rank'){const r=sorted(),ql=q.toLowerCase(),list=ql?r.filter(f=>f.t.toLowerCase().includes(ql)):r.slice(0,shown);
+  h='<h1>Classement</h1>'+(M.stage!=='done'?'<p class="msg">Classement provisoire : il peut encore changer jusqu\'à la fin du tournoi.</p>':'')+'<div class="bar"><button class="s" data-v="sum">Résumé du top 100 (image)</button><button class="s" data-pts>'+(M.pts?'Masquer les points':'Afficher les points')+'</button></div><div class="bar"><input id="q" placeholder="Rechercher un film" value="'+esc(q)+'"></div>'+
+  list.map(f=>{const i=r.indexOf(f);wantPoster(f);return`<div class="row${i==Math.min(100,r.length)-1?' cut':''}"><input type="checkbox" data-sel="${esc(f.id)}" ${SEL.has(f.id)?'checked':''}><span class="r">${i+1}</span>${img(f)}<div class="t"><b>${f.k?'🔒 ':''}${esc(f.t)}</b> <span class="mu">${esc(f.y)}</span> <span class="badge" title="Note initiale">${f.n}★</span>${M.pts?' <span class="badge pts">'+Math.round(f.s)+' pts</span>':''}</div>
+   <div class="acts"><button class="s" data-m="${esc(f.id)}" data-d="-1" aria-label="Monter" ${f.k?'disabled':''}>▲</button><button class="s" data-m="${esc(f.id)}" data-d="1" aria-label="Descendre" ${f.k?'disabled':''}>▼</button><button class="s" data-g="${esc(f.id)}" ${f.k?'disabled':''}>Rang…</button><button class="s" data-bad="${esc(f.id)}">Mauvaise affiche</button></div></div>`}).join('');
+  if(!ql&&shown<r.length)h+='<div class="bar"><button class="s" data-more>Afficher 50 de plus</button></div>';
+  if(SEL.size)h+='<div style="height:70px"></div><div class="sel"><b>'+SEL.size+'</b><button class="s" data-a="out">Écarter</button><button class="s" data-a="redo">À départager</button><button class="s" data-a="lock">Verrouiller</button><button class="s" data-a="unlock">Déverrouiller</button><button class="s" data-a="cmp">Comparer</button><button class="s" data-a="rv">À revoir</button><button class="s" data-a="clr">Désélectionner</button></div>'}
+ if(V==='rev'&&M.stage!=='done')h='<h1>À revoir</h1><div class="panel"><b>🔒 Pas encore disponible</b><p class="mu" style="margin:4px 0">Cet onglet tire au sort un film de ton top 100 : il s\'ouvre quand le tournoi est terminé, pour garder le suspense.</p></div>';else if(V==='rev'){const top=sorted().slice(0,100),pool=revPool(),rm=M.rm||((M.rs||[]).length?'sel':'all'),left=pool.filter(f=>!f.v),seen=S.films.filter(f=>f.v&&!f.x).sort((a,b)=>b.v-a.v),last=seen[0],r=sorted();
+  h='<h1>À revoir</h1><div class="bar seg"><button class="s'+(rm==='sel'?' on':'')+'" data-rm="sel">Ma sélection ('+(M.rs||[]).length+')</button><button class="s'+(rm==='all'?' on':'')+'" data-rm="all">Tout le top 100</button></div><p class="mu">'+left.length+' film(s) encore tirable(s) '+(rm==='sel'?'dans ta sélection':'dans le top 100')+'.</p>'+(rm==='sel'&&!pool.length?'<p class="mu">Ta sélection est vide : coche des films dans le Classement puis appuie sur « À revoir », ou tire dans tout le top.</p>':'')+(wheelHtml(left))+'<div id="pick" class="pick">'+
+  (last?(wantPoster(last),'<div class="card" style="max-width:240px;margin:auto;cursor:default">'+img(last)+'<b>'+esc(last.t)+'</b><span>'+esc(last.y)+' · n°'+(r.indexOf(last)+1)+'</span></div>'):'<p class="mu">Aucun tirage pour l\'instant.</p>')+'</div>'+
+  '<div class="bar"><button class="s pri" data-draw '+(left.length?'':'disabled')+'>🎡 Lancer la roue</button><button class="s" data-resetdraw>Réinitialiser le tirage</button></div>'+
+  (seen.length?'<h2 class="gh">Déjà tirés</h2>':'')+seen.slice(0,30).map(f=>{wantPoster(f);return`<div class="row">${img(f)}<div class="t"><b>${esc(f.t)}</b> <span class="mu">${esc(f.y)}</span></div><span class="r">${r.indexOf(f)+1}</span></div>`}).join('')}
+ if(V==='guide'){h='<h1>Infos</h1>'+infoSeg()+(INFOT==='stats'?statsHtml():INFOT==='ach'?achHtml():INFOT==='hist'?histHtml():`
+<details open><summary>L'application en bref</summary><p class="mu">Cette application t'aide à construire ton top 100 de films en comparant les films deux par deux. Tu importes ta liste de films notés, tu choisis à chaque duel celui que tu préfères, et l'appli en déduit ton classement. Tes données sont enregistrées sur ton téléphone, sans compte ni connexion : pense à les sauvegarder de temps en temps (Réglages).</p></details>
+<details open><summary>Les étapes de ton top 100</summary><ol class="steps">
+<li><div><b>Importer</b><span>Dans Réglages, charge ta liste de films notés (Letterboxd ou IMDb). Seuls les nouveaux films sont ajoutés.</span></div></li>
+<li><div><b>Partie 1 : trois paliers de duels</b><span>« Rassemblement du premier groupe », « du 2e groupe », puis « du dernier groupe ». Chaque palier a sa barre de progression.</span></div></li>
+<li><div><b>Affinage</b><span>Les films proches du 100ᵉ rang rejouent des duels pour mieux les départager : cela fixe les 100 films retenus.</span></div></li>
+<li><div><b>Tournoi inversé</b><span>Il classe ces 100 films dans leur ordre définitif, de la 100ᵉ à la 1ʳᵉ place, en 4 étapes de 25.</span></div></li>
+<li><div><b>Résultat</b><span>Ton top 100 est dans l'onglet Classement. Tu peux encore l'ajuster à la main et en faire un résumé en image.</span></div></li></ol>
+<p class="mu"><b>La durée.</b> Pour 640 films : environ 1 790 duels pour la partie 1 (2 h 30), 140 pour l'affinage (12 min) et 600 à 700 pour le tournoi (environ 1 h), soit environ 2 600 duels, 3 h 40 au total. Réglages affiche l'estimation pour chaque seuil de notes.</p></details>
+<details><summary>Comment fonctionnent les duels et les points</summary>
+<p class="mu"><b>Le score de départ.</b> Chaque film démarre avec un score lié à ta note : 1 000 points pour 3★, 1 050 pour 3,5★, 1 100 pour 4★, 1 150 pour 4,5★ et 1 200 pour 5★ (50 points par demi-étoile). La note n'est qu'un point de départ : un film à 3★ qui gagne plusieurs duels peut passer devant un film à 4★ qui en gagne peu.</p>
+<p class="mu"><b>Après chaque duel.</b> Le gagnant gagne des points et le perdant en perd. Si le favori gagne, ça bouge peu ; si c'est une surprise, ça bouge davantage. C'est le principe du classement Elo utilisé aux échecs. Le tirage au sort compte deux fois moins qu'un vrai choix.</p>
+<p class="mu"><b>Qui rencontre qui.</b> L'appli fait jouer en priorité les films qui ont le moins de duels, contre des films de niveau proche.</p>
+<p class="mu"><b>Les trois paliers.</b> Chaque film joue un minimum de duels (environ log₂ du nombre de films moins 4, entre 4 et 8 : 5 pour 640 films). Ils sont répartis en trois paliers : les 2 premiers duels de chaque film, puis 2 de plus, puis le dernier. Un palier est atteint quand 95 % des films ont fait leurs duels. Si la limite d'environ 3 duels par film est atteinte (1 984 pour 640 films), l'appli passe à la suite.</p>
+<p class="mu"><b>Les points.</b> Dans l'onglet Classement, le bouton « Afficher les points » ajoute le score de chaque film.</p></details>
+<details><summary>L'affinage</summary>
+<p class="mu">Après la partie 1, les 70 films autour du 100ᵉ rang (du 70ᵉ au 140ᵉ) rejouent quelques duels entre eux, environ 140 au total, soit 4 par film, sans jamais retomber deux fois sur le même duel. Ce sont eux qui décident quels films entrent dans le top 100. Les films mieux classés n'ont pas besoin de rejouer.</p></details>
+<details><summary>Comment fonctionne le tournoi inversé</summary>
+<p class="mu"><b>Les participants.</b> Les 100 films retenus après l'affinage (hors films verrouillés).</p>
+<p class="mu"><b>Duels stricts.</b> Dans le tournoi, chaque duel est définitif : le film choisi est classé au-dessus de son adversaire, pour de bon. Les duels déjà joués plus tôt ne sont pas reposés.</p>
+<p class="mu"><b>Ajouter de nouveaux films.</b> Réimporte ton export Letterboxd dans Réglages : seuls les films nouveaux sont ajoutés. Une fois ton top 100 défini, chaque nouveau film est placé par une dizaine de duels stricts contre ton top (comme une recherche dans une liste triée). S\'il entre dans le top, le 100ᵉ en sort. Une photo de ton top est gardée dans l\'onglet Historique à chaque tournoi ou ajout.</p>
+<p class="mu"><b>Stats du top 100.</b> Quand ton top est défini, l\'onglet Stats montre les réalisateurs, acteurs, compositeurs et studios qui reviennent le plus, avec les rangs de leurs films. Les infos viennent de TMDB (internet nécessaire la première fois). Le résumé du top en image affiche le réalisateur et l\'acteur les plus présents.</p>
+<p class="mu"><b>Sons et vibrations.</b> Tu peux les couper séparément dans Réglages.</p>
+<p class="mu"><b>La méthode.</b> On cherche d'abord le film qui a la 100ᵉ place, puis la 99ᵉ, et ainsi de suite en remontant. Les places sont révélées par blocs de 25 : 100 à 76, 75 à 51, 50 à 26, et pour finir la finale, places 25 à 1. Les duels y sont stricts, et la position des films (gauche ou droite) est mélangée. À la fin de chaque étape, les films du bloc sont révélés. Chaque duel n'est joué qu'une fois, et on déduit le reste (si A bat B et B bat C, A est devant C).</p>
+<p class="mu"><b>La fin.</b> Environ 680 duels (jusqu'à environ 880 si tes réponses sont éloignées des points). Le résultat est l'ordre définitif de tes 100 films, et leurs points sont recalculés pour refléter cet ordre.</p>
+<p class="mu"><b>Une limite.</b> Si tes choix sont parfois hésitants, la frontière autour du 100ᵉ rang reste floue : deux films presque à égalité peuvent s'échanger sur un seul duel.</p>
+<p class="mu"><b>À savoir.</b> Pendant le tournoi, l'onglet Duels est bloqué. Tu peux annuler le dernier duel, ou annuler le tournoi (ses duels sont alors effacés).</p></details>
+<details><summary>Pourquoi écarter un film d'un duel ?</summary>
+<p class="mu">Le bouton « Écarter ce film » retire un film qui n'a rien à faire dans la comparaison : erreur d'import (mauvais film, doublon), film qui n'en est pas un (série, court métrage), film dont tu n'as plus aucun souvenir, ou film qui n'a clairement pas sa place dans ton top.</p>
+<p class="mu">Ça t'évite des duels inutiles et ça empêche ces films de fausser les scores. Écarter n'est pas mal noter : un film que tu aimes moins perd naturellement ses duels. Si tu écartes un film par erreur, un bouton Annuler s'affiche en haut de l'écran pendant 8 secondes. Ensuite, les films écartés restent dans Réglages : tu peux les restaurer, ou les supprimer définitivement.</p></details>
+<details><summary>L'onglet Classement en détail</summary>
+<p class="mu"><b>Le suspense.</b> Le classement est caché pendant la partie 1 (cadenas dans la barre du bas). Il s\'ouvre à la fin de la partie 1 ; jusqu\'à la fin du tournoi, l\'appli te demande à chaque visite si tu veux vraiment l\'afficher, car il peut encore changer. L\'onglet À revoir s\'ouvre seulement quand le tournoi est terminé.</p>
+<p class="mu"><b>La liste.</b> Tes films du meilleur au moins bon. Une ligne verte marque la fin du top 100, et le petit badge indique ta note d'origine (Letterboxd ou IMDb). La recherche et « Afficher 50 de plus » aident à naviguer.</p>
+<p class="mu"><b>Déplacer un film.</b> ▲ et ▼ le montent ou le descendent d'une place, « Rang… » le place à un rang précis. « Mauvaise affiche » passe à l'affiche suivante proposée.</p>
+<p class="mu"><b>Actions sur plusieurs films.</b> Coche des films pour afficher la barre d'actions : <b>Écarter</b> (les films suivants remontent), <b>À départager</b> (le film repart à zéro duel et rejoue), <b>Verrouiller / Déverrouiller</b> (le rang est figé, avec un 🔒, et le film sort des duels), <b>Comparer</b> (des duels uniquement entre les films cochés), <b>Désélectionner</b>.</p>
+<p class="mu"><b>Le résumé.</b> « Résumé du top 100 (image) » crée une image à enregistrer ou à partager, avec les affiches ou seulement les titres.</p></details>
+<details><summary>Les autres onglets</summary>
+<p class="mu"><b>Duels</b> : les paliers de la partie 1 puis l'affinage, avec Annuler, Passer et Tirage au sort. <b>À revoir</b> : tire au sort un film à revoir, dans ta sélection (films cochés dans le Classement puis bouton « À revoir ») ou dans tout le top 100 ; un film tiré est marqué comme revu et ne ressort plus avant la réinitialisation. <b>Tournoi</b> : apparaît seulement quand tu lances la partie 2. <b>Réglages</b> : import, notes jouées, clé TMDB, affiches manquantes, films écartés, derniers duels.</p></details>
+<details><summary>Récupérer et importer ta liste de films</summary>
+<p style="margin:14px 0 4px;font-size:16px"><b>Récupérer ta liste Letterboxd</b></p>
+<p class="mu"><b>Important :</b> l'export se fait sur le <b>site</b> letterboxd.com, dans un navigateur (Chrome, Safari…), pas depuis l'application Letterboxd. Il faut un compte avec tes films notés.</p>
+<p class="mu"><b>Sur ordinateur</b></p>
+<ol class="mu">
+<li>Va sur <b>letterboxd.com</b> et connecte-toi.</li>
+<li>Passe la souris sur ton <b>nom d'utilisateur</b> (en haut à droite), puis clique sur <b>Settings</b> (Paramètres).</li>
+<li>Ouvre l'onglet <b>Data</b> (Données).</li>
+<li>Clique sur <b>Export Your Data</b> (Exporter mes données).</li>
+<li>Un fichier <b>.zip</b> se télécharge, nommé comme « letterboxd-tonpseudo-date.zip ». <b>Ne le décompresse pas.</b></li>
+<li>Dans l'application, va dans <b>Réglages</b>, puis « Importer ta liste », et choisis ce zip.</li>
+</ol>
+<p class="mu"><b>Sur téléphone</b></p>
+<ol class="mu">
+<li>Ouvre ton navigateur (Chrome, Safari…) et va sur <b>letterboxd.com</b>, connecte-toi.</li>
+<li>Active le <b>mode « site pour ordinateur »</b> : dans Chrome, touche les trois points ⋮ puis coche « Version pour ordinateur » ; dans Safari, touche « aA » puis « Demander le site pour ordinateur ».</li>
+<li>Ouvre <b>Settings</b> (via ton profil), puis l'onglet <b>Data</b>, puis touche <b>Export Your Data</b>.</li>
+<li>Le zip arrive dans les <b>Téléchargements</b> de ton téléphone.</li>
+<li>Dans l'application, va dans <b>Réglages</b>, « Importer ta liste », et choisis ce zip (dossier Téléchargements).</li>
+</ol>
+<p class="mu">Seuls les films <b>notés</b> sont importés : un film vu sans note sur Letterboxd n'apparaît pas.</p>
+<p style="margin:14px 0 4px;font-size:16px"><b>Récupérer ta liste IMDb</b></p>
+<p class="mu">Il faut un compte IMDb avec tes films notés. Le bouton d'export est sur le <b>site</b> imdb.com ; son emplacement peut changer avec le temps.</p>
+<p class="mu"><b>Sur ordinateur</b></p>
+<ol class="mu">
+<li>Va sur <b>imdb.com</b> et connecte-toi.</li>
+<li>Clique sur ton <b>nom</b> (en haut à droite), puis sur <b>Your ratings</b> (Tes notes).</li>
+<li>En haut de la liste, clique sur les <b>trois points</b> (•••), puis sur <b>Export</b>.</li>
+<li>Un fichier <b>.csv</b> se télécharge.</li>
+<li>Dans l'application, va dans <b>Réglages</b>, « Importer ta liste », et choisis ce fichier.</li>
+</ol>
+<p class="mu"><b>Sur téléphone</b></p>
+<ol class="mu">
+<li>Ouvre ton navigateur et va sur <b>imdb.com</b>, connecte-toi.</li>
+<li>Active le <b>mode « site pour ordinateur »</b> (voir ci-dessus).</li>
+<li>Ouvre <b>Your ratings</b>, touche les trois points (•••) puis <b>Export</b>.</li>
+<li>Le fichier .csv arrive dans les <b>Téléchargements</b>. Choisis-le dans « Importer ta liste » de l'application.</li>
+</ol>
+<p class="mu">Si tu ne trouves pas le bouton Export sur IMDb, une solution simple est d'importer tes notes IMDb dans Letterboxd (Letterboxd propose cet import), puis d'exporter depuis Letterboxd comme ci-dessus. L'application ne garde que les <b>films</b> (pas les séries) et convertit les notes sur 10 en étoiles sur 5 (8/10 devient 4★).</p>
+<p class="mu"><b>Dans l'application.</b> Va dans Réglages et sélectionne le fichier : tous tes films notés sont importés. Le menu « Notes jouées dans les duels » choisit ensuite à partir de quelle note les films participent (3★, 3,5★, 4★ ou 4,5★), et tu peux le changer quand tu veux. Ne mélange pas Letterboxd et IMDb : un même film serait ajouté deux fois. Si le seuil choisi te laisse moins de 100 films, l\'appli te propose de faire un top de ces films ou d\'ajouter la catégorie d\'étoiles inférieure.</p>
+<p class="mu"><b>Moins de 100 films ?</b> Si le seuil de notes choisi laisse moins de 100 films (par exemple 4,5★ et plus), l'appli te prévient et te propose soit de faire un top plus court avec ces films (sans affinage), soit d'ajouter la catégorie d'étoiles juste en dessous.</p>
+<p class="mu"><b>Sauvegarde et export.</b> Dans Réglages, « Envoyer ma sauvegarde par mail » ouvre ton application mail avec le fichier en pièce jointe : envoie-le à ta propre adresse et garde le message. « Enregistrer dans un fichier » le range où tu veux (Drive, messagerie…). « Restaurer une sauvegarde » recharge le fichier, par exemple sur un nouveau téléphone. Un rappel te le propose environ une fois par mois. Une fois ton top défini, « Exporter mon top en texte » partage la liste.</p></details>
+<details><summary>Pour mettre à jour plus tard</summary><p class="mu">Réimporte ton nouvel export dans Réglages : seuls les nouveaux films s'ajoutent. Joue quelques duels avec eux, puis relance un tournoi si tu veux figer à nouveau le top 100.</p></details>
+<details><summary>Mises à jour de l'application</summary><p class="mu">L'appli n'est pas sur le Play Store : elle vérifie elle-même, à chaque ouverture, s'il existe une nouvelle version. Si oui, une fenêtre te le dit : appuie sur « Télécharger », ouvre le fichier puis installe-le <b>par-dessus l'ancienne version</b>. Tes données sont conservées, ne désinstalle jamais l'application avant.</p>${window.CONTACT_MAIL?'<p class="mu">Si tu as laissé ton adresse mail, tu reçois aussi un message à chaque nouvelle version, avec le lien. Tu peux t\'inscrire ou te désinscrire à tout moment dans Réglages.</p>':'<p class="mu">Tu peux aussi, à tout moment, rouvrir le lien de téléchargement qu\'on t\'a envoyé : il donne toujours la dernière version.</p>'}</details>
+<details><summary>Objectifs du jour et succès</summary>
+<p class="mu"><b>Objectifs du jour.</b> L'appli te propose des objectifs de duels pour la journée : 100, puis 200, 500, 1 000 et 5 000. Une barre montre ta progression : elle ne recommence pas, elle continue de se remplir vers l'objectif suivant, et une petite animation fête chaque palier.</p>
+<p class="mu"><b>Succès.</b> Des succès se débloquent au fil du jeu : nombre de duels, jours d'affilée, étapes du parcours, films revus… Tu les retrouves dans l'onglet Succès d'Infos, avec tes statistiques dans l'onglet Stats.</p></details>
+<details><summary>Questions fréquentes et conseils</summary>
+<p class="mu"><b>Le même duel revient plusieurs fois ?</b> Pas d'inquiétude. Et pas de frustration si tu penses répondre différemment de la première fois : ça arrive et ne change pratiquement rien au résultat final.</p>
+<p class="mu"><b>Aller plus vite.</b> Retire plusieurs films d'une même saga en gardant le meilleur, et retire ceux qui se glissent dans les duels par erreur (séries, documentaires, etc.).</p>
+<p class="mu"><b>Un conseil à chaque ouverture.</b> Tu peux le désactiver dans Réglages.</p></details>
+<details><summary>À propos et crédits</summary>
+${TMDB_LOGO?'<img src="'+TMDB_LOGO+'" alt="Logo TMDB" style="height:22px;margin:10px 0 4px;display:block">':''}
+<p class="mu">Les affiches et les informations sur les films proviennent de TMDB (The Movie Database).</p>
+<p class="mu"><b>This product uses the TMDB API but is not endorsed or certified by TMDB.</b></p>
+<p class="mu">Version ${window.APP_VERSION||'dev'}.</p>
+<p class="mu">Letterboxd et IMDb sont des marques de leurs propriétaires. Cette application n'est ni affiliée ni approuvée par eux : elle lit seulement les fichiers que tu exportes toi-même depuis ton compte.</p></details>`)}
+ if(V==='sum'&&rankState()==='locked')h=lockedHtml('Résumé du top 100');else if(V==='sum'){h='<h1>Résumé du top 100</h1><div class="bar seg"><button class="s'+(SUMMODE==='posters'?' on':'')+'" data-sm="posters">Affiches</button><button class="s'+(SUMMODE==='titles'?' on':'')+'" data-sm="titles">Titres</button></div><div id="sumbox"><p class="msg">Création de l\'image…</p></div><div class="bar"><button class="s" data-share>Partager</button><button class="s" data-save>Enregistrer l\'image</button><button class="s" data-v="rank">Retour au classement</button></div><p class="mu">Si l\'enregistrement ne démarre pas, appuie longuement sur l\'image pour l\'enregistrer.</p>'}
+ if(V==='set'){h=`<h1>Réglages</h1><h2 class="gh">Importer ta liste (Letterboxd ou IMDb)</h2>
+  <p class="mu">Choisis le zip exporté de Letterboxd (ou son fichier ratings.csv), ou l\'export CSV de tes notes IMDb. Seuls les nouveaux films sont ajoutés.</p>
+  <div class="bar"><button class="s pri" data-impgo>Importer mes films (pas à pas)</button></div><p class="msg">${esc(msg)}</p>
+  <h2 class="gh">Sons et vibrations</h2><div class="bar"><button class="s" data-snd>${M.snd===0?'🔇 Sons désactivés':'🔊 Sons activés'}</button><button class="s" data-vib>${M.vib===0?'📴 Vibrations désactivées':'📳 Vibrations activées'}</button></div>
+  <h2 class="gh">Notes jouées dans les duels</h2><p class="mu">Seuls les films notés au moins à ce niveau participent aux duels, au tournoi et au classement. Les autres restent enregistrés et reviennent si tu baisses le seuil.</p>
+  <div class="bar"><select id="mn" ${(M.stage==='t2'||M.stage==='aff'||M.stage==='affd')?'disabled':''}>${[0.5,1,1.5,2,2.5,3,3.5,4,4.5].map(n=>`<option value="${n}" ${(M.min||3)===n?'selected':''}>À partir de ${String(n).replace('.',',')}★</option>`).join('')}</select><span class="mu">${act().length} films jouent, sur ${S.films.filter(f=>!f.x).length} importés${M.stage==='t2'?' (réglage bloqué pendant l\'affinage et le tournoi)':''}</span></div>
+  ${smallWarn()?smallPanel():''}
+  ${estHtml()}
+    <h2 class="gh">Conseils</h2><div class="bar"><button class="s" data-tiptoggle>${M.tips===0?'Activer':'Désactiver'} le conseil à l'ouverture</button></div>
+  <h2 class="gh">Mises à jour</h2><p class="mu">Cette version se met à jour toute seule : rouvre simplement l\'application pour avoir la dernière version.</p>
+  <h2 class="gh">Sauvegarde</h2><p class="mu">Tes données sont enregistrées sur ce téléphone. Sauvegarde-les pour ne rien perdre si tu changes de téléphone ou désinstalles l'appli.${M.lastBackup?' Dernière sauvegarde : '+M.lastBackup+'.':''}</p>
+  <p class="mu">Un rappel s'affiche environ une fois par mois.</p>
+  <div class="bar"><button class="s pri" data-bkmail>✉️ Envoyer ma sauvegarde par mail</button><button class="s" data-backup>Enregistrer dans un fichier</button></div>
+  <div class="bar"><span class="mu">Restaurer une sauvegarde :</span><input type="file" id="rf" accept=".json,application/json"></div>
+  <div class="bar"><button class="s" data-exptop ${rankState()==='open'?'':'disabled'}>Exporter mon top en texte</button><span class="mu">${rankState()==='open'?'':'(disponible quand ton top est défini)'}</span></div>
+  <h2 class="gh">Clé TMDB (affiches)</h2>${window.TMDB_KEY?'<p class="mu">Une clé TMDB est intégrée à l\'application : tu n\'as rien à faire. Tu peux saisir la tienne pour la remplacer.</p>':''}<div class="bar"><input id="k" value="${esc(LS.get('key',''))}" placeholder="${window.TMDB_KEY?'Ta propre clé (facultatif)':'Clé API TMDB'}"><button class="s" data-key>Enregistrer</button></div>
+  <h2 class="gh">Affiches manquantes</h2><p class="mu">${S.films.filter(f=>f.p==='-').length} film(s) sans affiche.</p>
+  <div class="bar"><button class="s" data-retry>Rechercher les affiches manquantes</button></div>
+  <h2 class="gh">Films écartés</h2>`+S.films.filter(f=>f.x).map(f=>`<div class="row"><div class="t">${esc(f.t)} <span class="mu">${esc(f.y)} · ${f.n}★</span></div><div class="acts"><button class="s" data-rest="${esc(f.id)}">Restaurer</button><button class="s" data-del="${esc(f.id)}">Supprimer</button></div></div>`).join('')+`<h2 class="gh">Derniers duels</h2>`+S.log.slice(0,30).map(l=>`<div class="row"><div class="t">${esc(l[1])} <span class="mu">bat</span> ${esc(l[2])}<br><span class="mu">${esc(l[0])}</span></div></div>`).join('')}
+ if((V==='duel'||V==='t2')&&h.includes('</h1>'))h=h.replace('</h1>','</h1>'+goalBar());
+ if(RANKASK)h+=rankModal();else if(INTRO)h+=introModal();else if(TSTRICT&&V==='t2')h+=strictModal();else if(TIP)h+=tipModal();else if(MAILASK)h+=mailModal();else if(GOAL)h+=goalModal();else if(BKREM)h+=bkModal();else if(REVEAL)h+=revealHtml();
+ else if(DONE)h+='<div class="modal"><div class="mb"><h2>Top '+Math.min(100,sorted().length)+' défini !</h2><p>Le tournoi est terminé : ton top est classé dans son ordre définitif. Tu peux le consulter, ou voir un résumé en image à enregistrer ou partager.</p><div class="bar"><button class="s" data-donego="rank">Voir le classement</button><button class="s" data-donego="sum">Voir le résumé</button><button class="s" data-donego="x">Fermer</button></div></div></div>';
+ else if(STAKEM)h+=stakeHtml();
+ else if(PODIUM)h+=podiumHtml();
+ else if(MINASK&&!IMP)h+=minModal();
+ else if(IMP)h+=impModal();
+ else if(MOS)h+=mosModal();
+ else if(UPD)h+=updModal();
+ else if(V==='duel'&&AFFMODAL&&M.stage==='affd')h+='<div class="modal"><div class="mb"><h2>Affinage terminé !</h2><p>Les 100 films du top sont choisis. Le tournoi va maintenant les classer, de la 100ᵉ à la 1ʳᵉ place.</p><div class="bar"><button class="s pri" data-t2go>Lancer le tournoi</button><button class="s" data-affok>Plus tard</button></div></div></div>';
+ else if((V==='duel'||V==='set')&&smallWarn()&&!smallLater)h+=smallModal();
+ else if(V==='duel'&&PALMODAL&&!M.stage)h+='<div class="modal"><div class="mb"><h2>Palier '+PALMODAL+' atteint !</h2><p>'+(PALMODAL===1?'Le premier groupe est rassemblé. Direction le deuxième groupe.':'Le 2e groupe est rassemblé. Il ne reste que le dernier groupe.')+'</p><div class="bar"><button class="s pri" data-palok>Continuer</button></div></div></div>';
+ else if(V==='duel'&&prog().ready&&!M.stage&&!later)h+='<div class="modal"><div class="mb"><h2>Partie 1 terminée !</h2><p>'+(smallOn()?'Tous les groupes sont rassemblés. Comme tu fais un top de '+act().length+' films, il n\'y a pas d\'affinage : place au tournoi, qui classera tous tes films.':'Tous les groupes sont rassemblés. Place à l\'affinage : les films proches du 100ᵉ rang rejouent des duels pour mieux les départager, puis le tournoi les classera.')+'</p><div class="bar">'+(smallOn()?'<button class="s pri" data-t2go>Lancer le tournoi</button>':'<button class="s pri" data-affgo>Lancer l\'affinage</button>')+'<button class="s" data-later>Plus tard</button></div></div></div>';
+  $('#app').innerHTML=h;if(V==='sum')genSum();if(V==='rev')drawWheel()}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||spin)return;
+ if(t.dataset.v){const nv=t.dataset.v;if(V==='t2')pair=null;if(nv==='rank'&&V!=='rank'&&V!=='sum'&&rankState()==='guard'){RANKASK=true;render();return}V=nv;render();return}
+ if(t.dataset.c!==undefined){const i=+t.dataset.c;choose(pair[i],pair[1-i])}
+ else if('skip'in t.dataset){pair=null;render()}
+ else if(t.dataset.t2!==undefined){t2ans(T2SW?1-(+t.dataset.t2):+t.dataset.t2)}
+ else if('t2undo'in t.dataset){if(M.ans.length>=3){{const ux=M.ans[M.ans.length-3],uy=M.ans[M.ans.length-2];delete PR[hk(M.pool[ux],M.pool[uy])];noteUndo(M.pool[ux],M.pool[uy])}M.ans.length-=3;M.st.undo++;const k=todayS();if(M.dd[k])M.dd[k]--;M.st.duels=Math.max(0,M.st.duels-1);save();render()}}
+ else if('t2go'in t.dataset){if(!confirm(M.stage==='done'?'Relancer un tournoi ? Le résultat actuel sera remplacé.':'Lancer le tournoi ? Il va classer tes 100 films, de la 100ᵉ à la 1ʳᵉ place, Les duels y sont stricts : le film que tu choisis sera définitivement au-dessus de son adversaire. Les duels de la partie 1 seront bloqués jusqu\'à sa fin.'))return;
+  {const un=sorted().filter(f=>!f.k);if(un.length>110){MOS=mosInit(un);AFFMODAL=false;render();return}M.pool=un.slice(0,Math.min(100,un.length)).map(f=>f.id)}M.ans=[];STAKES.clear();M.stage='t2';TSTRICT=true;AFFMODAL=false;later=false;V='t2';pair=null;save();render()}
+ else if('mos'in t.dataset){const id=t.dataset.mos;if(MOS.sel.has(id))MOS.sel.delete(id);else if(MOS.sel.size<MOS.need)MOS.sel.add(id);const sc=document.querySelector('.mosg');const y=sc?sc.scrollTop:0;render();const n=document.querySelector('.mosg');if(n)n.scrollTop=y}
+ else if('mosno'in t.dataset){MOS=null;render()}
+ else if('mosok'in t.dataset){if(MOS.sel.size!==MOS.need)return;M.pool=MOS.sure.concat([...MOS.sel]);MOS=null;M.ans=[];STAKES.clear();M.stage='t2';TSTRICT=true;AFFMODAL=false;later=false;V='t2';pair=null;save();render()}
+ else if(t.dataset.openurl){openExt(t.dataset.openurl)}
+ else if('lbgo'in t.dataset){lbGo()}
+ else if(t.dataset.copyopen){const u=t.dataset.copyopen;copyTxt(u);t.textContent='Adresse copiée ✓ — ouverture du navigateur…';setTimeout(()=>{openHome()},600)}
+ else if(t.dataset.copyurl){const u=t.dataset.copyurl;try{navigator.clipboard.writeText(u).then(()=>{t.textContent='Adresse copiée ✓'},()=>{t.textContent=u})}catch(e){t.textContent=u}}
+ else if('mnok'in t.dataset){M.min=MINV==null?(M.min||3):MINV;M.small=0;smallLater=false;pair=null;SEL.clear();MINASK=false;save();render()}
+ else if('updgo'in t.dataset){if(UPD)updInstall()}
+ else if('updweb'in t.dataset){if(UPD)openExt(UPD.url)}
+ else if('updlater'in t.dataset){UPDDL=null;if(UPD)M.updSkip={v:+UPD.version,d:todayS()};UPD=null;save();render()}
+ else if('updcheck'in t.dataset){checkUpdate(true)}
+ else if('mailopen'in t.dataset){MAILASK=true;MAILMSG='';MAILV=M.mail||'';render()}
+ else if('mailno'in t.dataset){M.mailAsk=1;MAILASK=false;MAILMSG='';MAILV='';save();render()}
+ else if('mailgo'in t.dataset){const el=$('#mailin'),a=((el&&el.value)||MAILV||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a)){MAILV=a;MAILMSG='Cette adresse ne semble pas valide. Vérifie-la, ou appuie sur « Non merci ».';render();return}
+  M.mail=a;M.mailAsk=1;MAILASK=false;MAILMSG='';MAILV='';save();render();
+  openExt(mailTo('Inscription aux mises à jour - Crée ton top 100','Bonjour,\n\nInscris-moi aux mises à jour de Crée ton top 100 avec cette adresse :\n'+a+'\n\nMerci !'))}
+ else if('mailoff'in t.dataset){if(!confirm('Te désinscrire des mails de mise à jour ?'))return;const a=M.mail;M.mail='';save();render();
+  openExt(mailTo('Désinscription des mises à jour - Crée ton top 100','Bonjour,\n\nDésinscris-moi des mises à jour de Crée ton top 100 (adresse : '+a+').\n\nMerci !'))}
+ else if(t.dataset.wheelok){const w=document.getElementById('wwin');if(w)w.remove();const f=byId(t.dataset.wheelok);if(f){f.v=Date.now();WH.ids=WH.ids.filter(x=>x!==f.id);WH.rot=0;checkAch();save()}render()}
+ else if('stakeok'in t.dataset){if(STAKEM)STAKES.add(STAKEM);STAKEM=null;render()}
+ else if('podnext'in t.dataset){PODIUM.n++;if(PODIUM.n>3){PODIUM=null;DONE=true;SFX.fanfare()}else{const r=4-PODIUM.n;SFX.podium(r);if(r===1){confetti();setTimeout(confetti,800);setTimeout(confetti,1700)}else if(r===2)confetti()}render()}
+ else if('crload'in t.dataset){CRTRIED=true;loadTopMeta();render()}
+ else if('impgo'in t.dataset){IMP={src:'lb',n:0};render()}
+ else if('impnext'in t.dataset){IMP.n++;render()}
+ else if('impback'in t.dataset){IMP.n=Math.max(0,IMP.n-1);render()}
+ else if(t.dataset.impsrc){e.preventDefault&&e.preventDefault();IMP={src:t.dataset.impsrc,n:0};render()}
+ else if('impx'in t.dataset){IMP=null;if(/ajouté/.test(msg)&&V==='set')V='duel';render()}
+ else if('snd'in t.dataset){M.snd=M.snd===0?1:0;save();render();SFX.tap()}
+ else if('vib'in t.dataset){M.vib=M.vib===0?1:0;save();render();SFX.tap()}
+ else if('insgo'in t.dataset){insNext();save();render()}
+ else if(t.dataset.ins!==undefined){insAns(+t.dataset.ins)}
+ else if('insundo'in t.dataset){insUndo()}
+ else if('insout'in t.dataset){insPlace(M.ins.top.length)}
+ else if('inslater'in t.dataset){M.ins=null;pair=null;save();render()}
+ else if(t.dataset.hrest!==undefined){const e=(M.hist||[])[+t.dataset.hrest];if(!e||!confirm('Restaurer ce top ? L\'ordre actuel de ton top 100 sera remplacé (il reste dans l\'historique).'))return;const fs=e.o.map(byId).filter(Boolean),ids=new Set(fs.map(f=>f.id)),mx=Math.max(0,...S.films.filter(f=>!ids.has(f.id)&&!f.x).map(f=>f.s));fs.forEach((f,r)=>{f.s=mx+50+(fs.length-1-r)*8});snap('restauration');save();render();toast('Top restauré.')}
+ else if('affgo'in t.dataset){M.stage='aff';M.band=affBand();M.afp=[];M.afw=[];later=false;pair=null;save();render()}
+ else if('rankgo'in t.dataset){RANKASK=false;V='rank';render()}
+ else if(t.dataset.it){INFOT=t.dataset.it;render()}
+ else if('tipok'in t.dataset){TIP=null;save();render()}
+ else if('tipnext'in t.dataset){TIP=pickTip();render()}
+ else if('tiptoggle'in t.dataset){M.tips=M.tips===0?1:0;if(M.tips===0)TIP=null;save();render()}
+ else if('goalnext'in t.dataset){const g=goalNow();g.g+=baseGoal();g.hit=0;GOAL=false;save();render()}
+ else if('goalstop'in t.dataset){GOAL=false;save();render()}
+ else if('introok'in t.dataset){M.intro=1;INTRO=false;save();render()}
+ else if('introlater'in t.dataset){INTRO=false;render()}
+ else if('strictok'in t.dataset){TSTRICT=false;render()}
+ else if('backup'in t.dataset){doBackup()}
+ else if('exptop'in t.dataset){doExportTop()}
+ else if('bkdo'in t.dataset){BKREM=false;doBackup()}
+ else if('bkmail'in t.dataset){BKREM=false;doBackup(true)}
+ else if('bklater'in t.dataset){BKREM=false;M.bkSnooze=Date.now()+7*864e5;save();render()}
+ else if('genload'in t.dataset){act().forEach(wantMeta);render()}
+ else if(t.dataset.rm){M.rm=t.dataset.rm;save();render()}
+ else if('rankback'in t.dataset){RANKASK=false;render()}
+ else if('affok'in t.dataset){AFFMODAL=false;render()}
+ else if('palok'in t.dataset){PALMODAL=0;render()}
+ else if('later'in t.dataset){later=true;render()}
+ else if(t.dataset.small){const a=t.dataset.small;if(a==='top'){M.small=1}else if(a==='low'){const lo=lowerTh();if(lo!==null){M.min=lo;M.small=0;pair=null;SEL.clear()}}else smallLater=true;save();render()}
+ else if('revok'in t.dataset){const last=REVEAL&&REVEAL.b===3;REVEAL=null;if(last&&M.stage==='done'){PODIUM={n:0};SFX.reveal()}render()}
+ else if('t2cancel'in t.dataset){if(confirm('Annuler le tournoi ? Les duels déjà joués dans le tournoi seront effacés, et tu reviens à la fin de l\'affinage.')){M.stage='affd';M.pool=[];M.ans=[];STAKES.clear();V='duel';pair=null;save();render()}}
+ else if(t.dataset.bad){badPoster(t.dataset.bad)}
+ else if('undo'in t.dataset){undo()}
+ else if('coin'in t.dataset){coin()}
+ else if(t.dataset.donego){DONE=false;if(t.dataset.donego!=='x')V=t.dataset.donego;render()}
+ else if('share'in t.dataset){shareSum()}
+ else if(t.dataset.sm){SUMMODE=t.dataset.sm;render()}
+ else if('save'in t.dataset){saveSum()}
+ else if('coinok'in t.dataset){M.st.coin++;const w=document.getElementById('win');if(w)w.remove();V==='t2'?(COINFIN=true,t2ans(T2SW?1-COIN:COIN)):choose(pair[COIN],pair[1-COIN],20,' (tirage au sort)')}
+ else if(t.dataset.out){const f=byId(t.dataset.out),pk=f.k;M.st.out++;f.x=true;f.k=0;pair=null;save();render();toast('« '+f.t+' » écarté',()=>{f.x=false;f.k=pk;pair=null;save();render()})}
+ else if('pts'in t.dataset){M.pts=!M.pts;save();render()}
+ else if('toastundo'in t.dataset){const fn=TOASTFN,o=document.getElementById('toast');if(o)o.remove();clearTimeout(TT);TOASTFN=null;if(fn)fn()}
+ else if('endcmp'in t.dataset){CMP=null;pair=null;render()}
+ else if(t.dataset.rest){byId(t.dataset.rest).x=false;save();render()}
+ else if(t.dataset.del){if(confirm('Supprimer définitivement ce film ?')){S.films.splice(S.films.indexOf(byId(t.dataset.del)),1);save();render()}}
+ else if(t.dataset.a){bulk(t.dataset.a)}
+ else if('draw'in t.dataset){draw()}
+ else if('resetdraw'in t.dataset){if(confirm('Réinitialiser le tirage ? Tous les films redeviennent tirables.')){S.films.forEach(f=>f.v=0);save();render()}}
+ else if(t.dataset.m){const r=sorted();move(t.dataset.m,r.indexOf(byId(t.dataset.m))+ +t.dataset.d)}
+ else if(t.dataset.g){const r=sorted(),p=prompt('Nouveau rang (1 à '+r.length+') :');if(p&&+p>0)move(t.dataset.g,+p-1)}
+ else if('more'in t.dataset){shown+=50;render()}
+ else if('retry'in t.dataset){if(!S.key){msg='Renseigne d\'abord la clé TMDB.';render();return}
+  const miss=S.films.filter(f=>f.p==='-');miss.forEach(f=>{f.p='';wantPoster(f)});msg=miss.length+' film(s) relancé(s). Consulte le classement pour voir le résultat.';render()}
+ else if('key'in t.dataset){const uk=$('#k').value.trim();S.key=uk||window.TMDB_KEY||'';run('setKey',uk);S.films.forEach(wantPoster);msg='Clé enregistrée.';render()}});
+document.addEventListener('keydown',e=>{if(spin||(V!=='duel'&&V!=='t2')||document.querySelector('.modal')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const c=document.querySelectorAll('.duel .card');if(e.key==='ArrowLeft'&&c[0])c[0].click();if(e.key==='ArrowRight'&&c[1])c[1].click()});
+document.addEventListener('input',e=>{if(e.target.id==='mnr'){MINV=Number(e.target.value);const d=document.getElementById('mni');if(d)d.innerHTML=minBody(MINV);return}if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{const s=e.target.dataset.sel;if(s){e.target.checked?SEL.add(s):SEL.delete(s);render();return}if(e.target.id==='gb'){M.gb=Number(e.target.value);const g=goalNow();if(!g.hit)g.g=M.gb*(g.s+1);save();render();return}if(e.target.id==='mn'){M.min=Number(e.target.value);M.small=0;smallLater=false;pair=null;SEL.clear();save();render();return}if(e.target.id==='rf'&&e.target.files[0]){doRestore(e.target.files[0]);return}if((e.target.id==='f'||e.target.id==='f2')&&e.target.files[0]){if(e.target.id==='f2'){msg='';IMP={res:1}}importCsv(e.target.files[0])}});
+function onState(s){S=s;try{M=Object.assign(M,JSON.parse(s.m||'{}'))}catch(e){}S.films.forEach(f=>{if(f.p==null)f.p=''});if(M.n1==null)M.n1=Math.round(S.films.reduce((a,f)=>a+(f.x||f.n<(M.min||3)?0:f.d),0)/2);if(M.pal==null)M.pal=Math.min(2,paliers().cur);initM();bkCheck();render()}
+PR=LS.get('pr',{});
+onState({films:LS.get('films',[]),log:LS.get('log',[]),key:LS.get('key','')||window.TMDB_KEY||'',m:JSON.stringify(LS.get('m',{}))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);persist()}else checkUpdate()});window.addEventListener('pagehide',()=>{clearTimeout(timer);persist()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+initNative();checkUpdate();
+</script><script>try{if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}</script></body></html>
